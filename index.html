@@ -1,0 +1,1956 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Карта мышц — моя тренировка</title>
+<script>
+  /* тема: сохранённый выбор, иначе — как в системе */
+  try { const t = localStorage.getItem('muscle-map-theme'); if (t) document.documentElement.dataset.theme = t; } catch (e) {}
+</script>
+<style>
+/* ============================================================
+   Токены дизайн-системы «Карта мышц»
+   ============================================================ */
+@font-face { font-family: "Onest"; src: url("fonts/Onest-400.ttf") format("truetype"); font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: "Onest"; src: url("fonts/Onest-500.ttf") format("truetype"); font-weight: 500; font-style: normal; font-display: swap; }
+@font-face { font-family: "Onest"; src: url("fonts/Onest-600.ttf") format("truetype"); font-weight: 600; font-style: normal; font-display: swap; }
+@font-face { font-family: "Onest"; src: url("fonts/Onest-700.ttf") format("truetype"); font-weight: 700; font-style: normal; font-display: swap; }
+@font-face { font-family: "Cormorant Garamond"; src: url("fonts/CormorantGaramond-700.ttf") format("truetype"); font-weight: 700; font-style: normal; font-display: swap; }
+:root {
+  color-scheme: light;
+  --bg: #f6f4ef;
+  --surface: #fffefb;
+  --surface-sunken: #efece5;
+  --surface-hover: #f9f7f2;
+  --line: #e4e0d6;
+  --line-strong: #8a8579;
+  --ink: #1c1d1b;
+  --ink-muted: #62655f;
+  --accent: #2f5d4b;
+  --accent-hover: #264d3e;
+  --on-accent: #fffefb;
+  --accent-soft: #e4ece5;
+  --accent-ink: #2a5343;
+  --focus: var(--accent);
+  --good: #2f6a4f;
+  --good-soft: #e4ece5;
+  --warn: #8a5a12;
+  --warn-soft: #f8ecd5;
+  --bad: #a63f28;
+  --bad-soft: #f8e4dc;
+  --zone: #cfe0d2;
+  --body-sil: #ebe7df;
+  --body-line: #cfc9bc;
+  --heat-0: #dedad0;
+  --heat-1: #d3dfd2;
+  --heat-2: #a9c3ac;
+  --heat-3: #7aa283;
+  --heat-4: #4e7d60;
+  --heat-5: #2c5a44;
+  --thumb: #ffffff;
+  --scrim: rgba(28, 29, 27, 0.42);
+  --shadow-card: 0 1px 2px rgba(28, 29, 27, 0.05), 0 2px 8px rgba(28, 29, 27, 0.04);
+  --shadow-pop: 0 16px 40px rgba(28, 29, 27, 0.14), 0 2px 6px rgba(28, 29, 27, 0.06);
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-12: 48px;
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 18px;
+  --radius-xl: 24px;
+  --radius-pill: 999px;
+  --control-sm: 32px;
+  --control-md: 40px;
+  --control-lg: 48px;
+  --thumb-md: 56px;
+  --thumb-sm: 48px;
+  --font-sans: "Onest", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-display: "Cormorant Garamond", "Cormorant", Georgia, "Times New Roman", serif;
+}
+/* тёмная тема: по системе, если тема не выбрана вручную */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --bg: #121412;
+    --surface: #1a1d1a;
+    --surface-sunken: #232723;
+    --surface-hover: #1f231f;
+    --line: #2d322d;
+    --line-strong: #6d756c;
+    --ink: #ecebe5;
+    --ink-muted: #a5aa9f;
+    --accent: #8fc2a3;
+    --accent-hover: #a8d3b8;
+    --on-accent: #10251b;
+    --accent-soft: #1f3328;
+    --accent-ink: #a8d6b9;
+    --focus: var(--accent);
+    --good: #93cfa9;
+    --good-soft: #1f3328;
+    --warn: #e7b760;
+    --warn-soft: #33291a;
+    --bad: #f0937a;
+    --bad-soft: #3a211b;
+    --zone: #22382c;
+    --body-sil: #232823;
+    --body-line: #3b423b;
+    --heat-0: #2b302b;
+    --heat-1: #283d31;
+    --heat-2: #35573f;
+    --heat-3: #4a7a58;
+    --heat-4: #74a884;
+    --heat-5: #b5d9bf;
+    --thumb: #f1efe9;
+    --scrim: rgba(0, 0, 0, 0.6);
+    --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.4);
+    --shadow-pop: 0 16px 40px rgba(0, 0, 0, 0.55);
+  }
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #121412;
+  --surface: #1a1d1a;
+  --surface-sunken: #232723;
+  --surface-hover: #1f231f;
+  --line: #2d322d;
+  --line-strong: #6d756c;
+  --ink: #ecebe5;
+  --ink-muted: #a5aa9f;
+  --accent: #8fc2a3;
+  --accent-hover: #a8d3b8;
+  --on-accent: #10251b;
+  --accent-soft: #1f3328;
+  --accent-ink: #a8d6b9;
+  --focus: var(--accent);
+  --good: #93cfa9;
+  --good-soft: #1f3328;
+  --warn: #e7b760;
+  --warn-soft: #33291a;
+  --bad: #f0937a;
+  --bad-soft: #3a211b;
+  --zone: #22382c;
+  --body-sil: #232823;
+  --body-line: #3b423b;
+  --heat-0: #2b302b;
+  --heat-1: #283d31;
+  --heat-2: #35573f;
+  --heat-3: #4a7a58;
+  --heat-4: #74a884;
+  --heat-5: #b5d9bf;
+  --thumb: #f1efe9;
+  --scrim: rgba(0, 0, 0, 0.6);
+  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.4);
+  --shadow-pop: 0 16px 40px rgba(0, 0, 0, 0.55);
+}
+
+/* ============================================================
+   Компоненты (km-*)
+   ============================================================ */
+body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--font-sans); font-size: 15px; line-height: 22px; -webkit-font-smoothing: antialiased; }
+[class^="km-"], [class*=" km-"], [class^="km-"]::before, [class*=" km-"]::before, [class^="km-"]::after, [class*=" km-"]::after { box-sizing: border-box; }
+.km-display { font-family: var(--font-display); font-variant-numeric: lining-nums tabular-nums; }
+.km-detail__title, .km-panel__title, .km-picker__title, .km-empty__title, .km-screen__title { font-variant-numeric: lining-nums; }
+.km-num { font-variant-numeric: tabular-nums; }
+.km-row { display: flex; flex-wrap: wrap; gap: var(--space-3); align-items: center; }
+.km-stack { display: flex; flex-direction: column; gap: var(--space-2); }
+
+/* фокус: одно правило на всё */
+.km-btn:focus-visible, .km-tab:focus-visible, .km-chip--toggle:focus-visible, .km-ex__head:focus-visible, .km-load--btn:focus-visible, .km-stepper__btn:focus-visible {
+  outline: 2px solid var(--focus); outline-offset: 2px;
+}
+
+/* ---------- Icon ---------- */
+.km-icon { display: inline-block; flex: none; vertical-align: middle; }
+
+/* ---------- Button ---------- */
+.km-btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: var(--space-2);
+  height: var(--control-md); padding: 0 var(--space-4); border-radius: var(--radius-md);
+  border: 1px solid transparent; font: inherit; font-size: 15px; font-weight: 600; line-height: 1;
+  cursor: pointer; white-space: nowrap; text-decoration: none; color: var(--ink); background: transparent;
+  transition: background-color .15s ease, border-color .15s ease, color .15s ease;
+}
+.km-btn:disabled { opacity: .45; cursor: default; }
+.km-btn--primary { background: var(--accent); color: var(--on-accent); }
+.km-btn--primary:hover:not(:disabled) { background: var(--accent-hover); }
+.km-btn--secondary { background: var(--surface); border-color: var(--line-strong); color: var(--ink); }
+.km-btn--secondary:hover:not(:disabled) { background: var(--surface-hover); }
+.km-btn--ghost { color: var(--ink-muted); }
+.km-btn--ghost:hover:not(:disabled) { background: var(--surface-sunken); color: var(--ink); }
+.km-btn--danger { color: var(--bad); }
+.km-btn--danger:hover:not(:disabled) { background: var(--bad-soft); }
+.km-btn--sm { height: var(--control-sm); padding: 0 var(--space-3); font-size: 13px; border-radius: var(--radius-sm); gap: 6px; }
+.km-btn--lg { height: var(--control-lg); padding: 0 var(--space-5); font-size: 16px; }
+.km-btn--block { display: flex; width: 100%; }
+.km-btn--icon { padding: 0; width: var(--control-md); }
+.km-btn--icon.km-btn--sm { width: var(--control-sm); }
+
+/* ---------- Chip ---------- */
+.km-chip {
+  display: inline-flex; align-items: center; gap: 6px; height: 26px; padding: 0 10px;
+  border-radius: var(--radius-pill); background: var(--surface-sunken); color: var(--ink-muted);
+  font-size: 13px; font-weight: 500; line-height: 1; white-space: nowrap; border: 1px solid transparent;
+}
+.km-chip--accent { background: var(--accent-soft); color: var(--accent-ink); }
+.km-chip--toggle {
+  height: var(--control-sm); padding: 0 14px; font: inherit; font-size: 13px; font-weight: 500; cursor: pointer;
+  background: var(--surface); border-color: var(--line-strong); color: var(--ink);
+}
+.km-chip--toggle:hover { background: var(--surface-hover); }
+.km-chip--toggle[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: var(--surface); }
+.km-chip__count { font-variant-numeric: tabular-nums; opacity: .8; }
+
+/* ---------- Stepper ---------- */
+.km-stepper {
+  display: inline-flex; align-items: center; gap: 2px; height: 44px; padding: 4px; min-width: 0;
+  border-radius: var(--radius-md); background: var(--surface-sunken);
+}
+.km-stepper:focus-within { box-shadow: 0 0 0 2px var(--focus); }
+.km-stepper__btn {
+  flex: none; display: grid; place-items: center; width: 36px; height: 36px; padding: 0;
+  border: 0; border-radius: var(--radius-sm); background: transparent; color: var(--ink); cursor: pointer;
+}
+.km-stepper__btn:hover:not(:disabled) { background: var(--surface); }
+.km-stepper__btn:disabled { color: var(--ink-muted); opacity: .45; cursor: default; }
+.km-stepper__field { flex: 1; min-width: 0; display: flex; align-items: baseline; justify-content: center; gap: 3px; cursor: text; }
+.km-stepper__input {
+  min-width: 2ch; max-width: 100%; padding: 0; border: 0; outline: none; background: transparent;
+  color: var(--ink); font: inherit; font-size: 17px; line-height: 22px; font-weight: 600; text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+.km-stepper__unit { font-size: 13px; color: var(--ink-muted); }
+.km-stepper--sm { height: var(--control-md); padding: 3px; }
+.km-stepper--sm .km-stepper__btn { width: 32px; height: 34px; }
+.km-stepper--sm .km-stepper__input { font-size: 16px; }
+
+/* ---------- SetTable ---------- */
+.km-settable { display: flex; flex-direction: column; gap: var(--space-3); }
+.km-sets {
+  display: grid; grid-template-columns: 26px minmax(0, 1fr) 10px minmax(0, 1fr) 32px;
+  align-items: center; column-gap: 6px; row-gap: var(--space-2);
+}
+.km-sets > .km-stepper { display: flex; width: 100%; }
+.km-sets__head { font-size: 13px; line-height: 18px; font-weight: 600; color: var(--ink-muted); }
+.km-sets__head:first-child { text-align: center; }
+.km-sets__n {
+  display: grid; place-items: center; width: 26px; height: 26px; border-radius: var(--radius-sm);
+  background: var(--surface-sunken); color: var(--ink-muted); font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums;
+}
+.km-sets__x { text-align: center; color: var(--ink-muted); font-size: 15px; }
+.km-sets__bw {
+  display: flex; align-items: center; justify-content: center; height: var(--control-md);
+  border-radius: var(--radius-md); border: 1px dashed var(--line-strong); color: var(--ink-muted); font-size: 13px;
+}
+.km-settable__hint { font-weight: 500; color: var(--ink-muted); font-variant-numeric: tabular-nums; }
+.km-settable__hint::before { content: "·"; margin-right: 6px; }
+
+/* ---------- SetSummary ---------- */
+.km-summary { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.km-summary__count { font-size: 13px; line-height: 18px; font-weight: 600; color: var(--ink); margin-right: 2px; }
+.km-summary__pill {
+  display: inline-flex; align-items: baseline; gap: 3px; height: 26px; padding: 0 9px;
+  border-radius: var(--radius-sm); background: var(--surface-sunken); color: var(--ink);
+  font-size: 13px; line-height: 26px; white-space: nowrap; font-variant-numeric: tabular-nums;
+}
+.km-summary__pill b { font-weight: 600; }
+.km-summary__pill span { color: var(--ink-muted); }
+.km-summary__more { font-size: 13px; color: var(--ink-muted); }
+
+/* ---------- Thumb ---------- */
+.km-thumb {
+  display: grid; place-items: center; flex: none; width: var(--thumb-md); height: var(--thumb-md);
+  border-radius: var(--radius-md); background: var(--thumb); border: 1px solid var(--line); object-fit: cover;
+}
+.km-thumb--empty { background: var(--surface-sunken); color: var(--ink-muted); }
+
+/* ---------- ExerciseItem ---------- */
+.km-ex {
+  background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-lg);
+  transition: border-color .15s ease, box-shadow .15s ease;
+}
+.km-ex:hover { border-color: var(--line-strong); }
+.km-ex--open, .km-ex--open:hover { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent), var(--shadow-card); }
+.km-ex__head {
+  display: grid; grid-template-columns: var(--thumb-md) minmax(0, 1fr) 32px; align-items: start; column-gap: var(--space-3); row-gap: 10px; width: 100%; padding: var(--space-3);
+  border: 0; border-radius: var(--radius-lg); background: none; font: inherit; color: inherit; text-align: left; cursor: pointer;
+}
+.km-ex__main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+.km-ex__title { font-size: 15px; line-height: 20px; font-weight: 600; color: var(--ink); }
+.km-ex__meta, .km-ex__note { font-size: 13px; line-height: 18px; color: var(--ink-muted); }
+.km-ex__note { font-style: italic; }
+.km-ex__summary { grid-column: 1 / -1; }
+.km-ex__chev {
+  flex: none; display: grid; place-items: center; width: 32px; height: 32px; margin: 12px 0 0;
+  border-radius: var(--radius-sm); color: var(--ink-muted); transition: transform .2s ease;
+}
+.km-ex--open .km-ex__chev { transform: rotate(180deg); color: var(--accent); }
+.km-ex__body { display: flex; flex-direction: column; gap: var(--space-3); padding: var(--space-3); border-top: 1px solid var(--line); }
+.km-ex__muscles { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.km-ex__label { font-size: 13px; font-weight: 600; color: var(--ink-muted); margin-right: 2px; }
+.km-ex__actions { display: flex; justify-content: space-between; gap: var(--space-2); }
+.km-ex__fields { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--space-3); }
+.km-field { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.km-field span { font-size: 12px; line-height: 16px; font-weight: 600; color: var(--ink-muted); }
+.km-field input {
+  width: 100%; min-width: 0; padding: 4px 0; border: 0; border-bottom: 1px dashed var(--line-strong); border-radius: 0;
+  background: transparent; color: var(--ink); font: inherit; font-size: 14px; line-height: 20px;
+}
+.km-field input::placeholder { color: var(--ink-muted); }
+.km-field input:focus { outline: none; border-bottom: 2px solid var(--focus); padding-bottom: 3px; }
+@media (max-width: 760px) { .km-ex__fields { grid-template-columns: minmax(0, 1fr); } }
+
+/* ---------- DayTabs ---------- */
+.km-tabs {
+  display: flex; gap: 4px; padding: 4px; border-radius: var(--radius-md); background: var(--surface-sunken);
+  overflow-x: auto; scrollbar-width: none; max-width: 100%;
+}
+.km-tabs::-webkit-scrollbar { display: none; }
+.km-tab {
+  flex: none; display: inline-flex; align-items: center; gap: var(--space-2); height: var(--control-md); padding: 0 14px;
+  border: 0; border-radius: var(--radius-sm); background: transparent; color: var(--ink-muted);
+  font: inherit; font-size: 14px; font-weight: 600; white-space: nowrap; cursor: pointer;
+}
+.km-tab:hover { color: var(--ink); }
+.km-tab[aria-selected="true"] { background: var(--surface); color: var(--ink); box-shadow: var(--shadow-card); }
+.km-tab__n {
+  display: grid; place-items: center; width: 22px; height: 22px; border-radius: 6px;
+  background: var(--line); color: var(--ink); font-size: 12px; font-variant-numeric: tabular-nums;
+}
+.km-tab[aria-selected="true"] .km-tab__n { background: var(--accent); color: var(--on-accent); }
+.km-tab__meta { font-weight: 500; font-size: 13px; color: var(--ink-muted); font-variant-numeric: tabular-nums; }
+
+/* ---------- DayHeader ---------- */
+.km-dayhead { display: flex; align-items: center; gap: var(--space-3); }
+.km-dayhead__n {
+  flex: none; display: grid; place-items: center; width: 40px; height: 40px; border-radius: var(--radius-md);
+  background: var(--accent); color: var(--on-accent);
+  font-family: var(--font-display); font-size: 24px; font-weight: 700; font-variant-numeric: lining-nums;
+}
+.km-dayhead__main { flex: 1; min-width: 0; }
+.km-dayhead__name { position: relative; display: block; }
+.km-dayhead__input {
+  width: 100%; padding: 0 26px 1px 0; border: 0; border-bottom: 1px dashed var(--line-strong); border-radius: 0;
+  background: transparent; color: var(--ink); font-family: var(--font-display); font-size: 28px; line-height: 32px; font-weight: 700;
+  font-variant-numeric: lining-nums;
+}
+.km-dayhead__input:hover { border-bottom-color: var(--ink-muted); }
+.km-dayhead__input:focus { outline: none; border-bottom: 2px solid var(--focus); padding-bottom: 0; }
+.km-dayhead__pen { position: absolute; right: 2px; top: 8px; color: var(--ink-muted); pointer-events: none; }
+.km-dayhead__meta { margin-top: 4px; font-size: 13px; line-height: 18px; color: var(--ink-muted); font-variant-numeric: tabular-nums; }
+
+/* ---------- EmptyState ---------- */
+.km-empty {
+  display: flex; flex-direction: column; align-items: center; gap: var(--space-2); padding: var(--space-8) var(--space-6);
+  border: 1.5px dashed var(--line-strong); border-radius: var(--radius-lg); background: var(--surface); text-align: center;
+}
+.km-empty__icon {
+  display: grid; place-items: center; width: 48px; height: 48px; margin-bottom: var(--space-1);
+  border-radius: 50%; background: var(--accent-soft); color: var(--accent-ink);
+}
+.km-empty__title { font-family: var(--font-display); font-size: 22px; line-height: 26px; font-weight: 700; }
+.km-empty__text { max-width: 34ch; margin: 0 0 var(--space-2); font-size: 14px; line-height: 20px; color: var(--ink-muted); }
+
+/* ---------- SearchField ---------- */
+.km-search { position: relative; display: flex; align-items: center; }
+.km-search__icon { position: absolute; left: 14px; color: var(--ink-muted); pointer-events: none; }
+.km-search__input {
+  width: 100%; height: var(--control-lg); padding: 0 48px 0 44px; border: 1px solid var(--line-strong);
+  border-radius: var(--radius-md); background: var(--surface); color: var(--ink); font: inherit; font-size: 16px;
+}
+.km-search__input::placeholder { color: var(--ink-muted); }
+.km-search__input::-webkit-search-cancel-button { -webkit-appearance: none; display: none; }
+.km-search__input:focus { outline: none; border-color: var(--focus); box-shadow: 0 0 0 1px var(--focus); }
+.km-search__clear { position: absolute; right: 8px; }
+
+/* ---------- ExercisePicker ---------- */
+.km-scrim {
+  position: fixed; inset: 0; z-index: 50; display: flex; align-items: flex-start; justify-content: center;
+  padding: var(--space-12) var(--space-4); background: var(--scrim);
+}
+.km-picker {
+  display: flex; flex-direction: column; width: 100%; max-width: 640px; max-height: calc(100vh - 96px);
+  overflow: hidden; border-radius: var(--radius-xl); background: var(--surface); box-shadow: var(--shadow-pop);
+}
+.km-picker--inline { max-height: none; border: 1px solid var(--line); }
+.km-picker__head { display: flex; flex-direction: column; gap: var(--space-3); padding: var(--space-5) var(--space-5) var(--space-3); border-bottom: 1px solid var(--line); }
+.km-picker__titlebar { display: flex; align-items: flex-start; gap: var(--space-3); }
+.km-picker__titles { flex: 1; min-width: 0; }
+.km-picker__title { margin: 0; font-family: var(--font-display); font-size: 28px; line-height: 32px; font-weight: 700; }
+.km-picker__sub { margin-top: 2px; font-size: 13px; line-height: 18px; color: var(--ink-muted); }
+.km-picker__filters { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; padding: 2px; margin: -2px; }
+.km-picker__filters::-webkit-scrollbar { display: none; }
+.km-picker__list { flex: 1; overflow-y: auto; padding: 6px var(--space-2); }
+.km-picker__none { padding: var(--space-6) var(--space-4); color: var(--ink-muted); font-size: 14px; text-align: center; }
+.km-picker__foot { padding: 10px var(--space-5); border-top: 1px solid var(--line); font-size: 13px; line-height: 18px; color: var(--ink-muted); }
+.km-result { display: flex; align-items: center; gap: var(--space-3); padding: var(--space-2) var(--space-3); border-radius: var(--radius-md); }
+.km-result:hover { background: var(--surface-hover); }
+.km-result .km-thumb { width: var(--thumb-sm); height: var(--thumb-sm); }
+.km-result__main { flex: 1; min-width: 0; }
+.km-result__name { font-size: 15px; line-height: 20px; font-weight: 600; }
+.km-result__name::first-letter { text-transform: uppercase; }
+.km-result__meta { font-size: 13px; line-height: 18px; color: var(--ink-muted); }
+/* превью с «как выполнять» в поиске */
+.km-playthumb { position: relative; flex: none; padding: 0; border: 0; background: none; border-radius: var(--radius-md); cursor: pointer; }
+.km-playthumb:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.km-playthumb .km-thumb { display: block; width: var(--thumb-sm); height: var(--thumb-sm); }
+.km-playthumb__badge {
+  position: absolute; right: -4px; bottom: -4px; display: grid; place-items: center; width: 22px; height: 22px;
+  border-radius: 50%; background: var(--accent); color: var(--on-accent); border: 2px solid var(--surface);
+}
+.km-playthumb:hover .km-thumb { border-color: var(--accent); }
+
+/* ---------- BodyMap ---------- */
+.km-bodymap { display: flex; justify-content: center; gap: var(--space-2); }
+.km-bodymap__fig { flex: 1; min-width: 0; max-width: 260px; margin: 0; display: flex; flex-direction: column; align-items: center; gap: var(--space-2); }
+.km-bodymap__cap { font-size: 13px; line-height: 18px; font-weight: 600; color: var(--ink-muted); }
+.km-bodymap svg { display: block; width: 100%; height: auto; overflow: visible; }
+.km-sil { fill: var(--body-sil); stroke: var(--body-line); stroke-width: .7; }
+.km-ground { fill: var(--body-line); opacity: .45; }
+.km-bline { fill: none; stroke: var(--body-line); stroke-width: .7; stroke-linecap: round; pointer-events: none; }
+.km-m { stroke: var(--body-sil); stroke-width: .9; stroke-linejoin: round; cursor: pointer; transition: fill .25s ease, opacity .2s ease; }
+.km-m:hover { stroke: var(--ink); stroke-width: 1.1; }
+.km-m--hi, .km-m--hi:hover { stroke: var(--ink); stroke-width: 1.5; }
+.km-m--dim { opacity: .38; }
+.km-h0 { fill: var(--heat-0); } .km-h1 { fill: var(--heat-1); } .km-h2 { fill: var(--heat-2); }
+.km-h3 { fill: var(--heat-3); } .km-h4 { fill: var(--heat-4); } .km-h5 { fill: var(--heat-5); }
+.km-sw-0 { background: var(--heat-0); } .km-sw-1 { background: var(--heat-1); } .km-sw-2 { background: var(--heat-2); }
+.km-sw-3 { background: var(--heat-3); } .km-sw-4 { background: var(--heat-4); } .km-sw-5 { background: var(--heat-5); }
+
+/* ---------- HeatLegend ---------- */
+.km-legend { display: flex; flex-direction: column; gap: var(--space-2); font-size: 12px; line-height: 16px; color: var(--ink-muted); }
+.km-legend__cap { font-size: 13px; line-height: 18px; font-weight: 600; color: var(--ink); }
+.km-legend__row { display: flex; align-items: flex-start; gap: var(--space-3); }
+.km-legend__zero { display: grid; justify-items: center; row-gap: 4px; }
+.km-legend__zero .km-legend__sw { width: 26px; border-radius: var(--radius-pill); }
+.km-legend__scale { flex: 1; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); column-gap: 2px; row-gap: 4px; }
+.km-legend__sw { display: block; height: 10px; }
+.km-legend__scale .km-legend__sw.km-sw-1 { border-radius: var(--radius-pill) 0 0 var(--radius-pill); }
+.km-legend__scale .km-legend__sw.km-sw-5 { border-radius: 0 var(--radius-pill) var(--radius-pill) 0; }
+.km-legend__tick { justify-self: start; transform: translateX(-50%); font-variant-numeric: tabular-nums; }
+.km-legend__normlabel { justify-self: center; color: var(--good); font-weight: 600; }
+.km-legend__normbracket { border: 1.5px solid var(--good); border-bottom: 0; border-radius: 3px 3px 0 0; margin: 0 1px; }
+.km-legend--roles { flex-direction: row; flex-wrap: wrap; gap: var(--space-2) var(--space-4); }
+.km-legend__item { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: var(--ink-muted); }
+.km-legend__dot { display: inline-block; width: 12px; height: 12px; border-radius: 4px; }
+
+/* ---------- MuscleLoadRow ---------- */
+.km-load {
+  display: flex; flex-direction: column; gap: 7px; width: 100%; padding: 10px var(--space-3);
+  border: 0; border-radius: var(--radius-md); background: transparent; font: inherit; color: inherit; text-align: left;
+}
+.km-load--btn { cursor: pointer; }
+.km-load--btn:hover { background: var(--surface-hover); }
+.km-load--active, .km-load--active:hover { background: var(--accent-soft); }
+.km-load__top { display: flex; align-items: center; gap: var(--space-2); min-height: 22px; }
+.km-load__name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 14px; line-height: 20px; font-weight: 600; }
+.km-load__role { font-size: 12px; color: var(--ink-muted); }
+.km-load__val { font-size: 14px; line-height: 20px; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.km-load__val small { font-size: 12px; font-weight: 500; color: var(--ink-muted); }
+.km-load__unrated { font-size: 12px; color: var(--ink-muted); }
+.km-load--zero .km-load__name, .km-load--zero .km-load__val { color: var(--ink-muted); font-weight: 500; }
+.km-load__track { position: relative; display: block; height: 8px; border-radius: var(--radius-pill); background: var(--surface-sunken); overflow: hidden; }
+.km-load__zone { position: absolute; top: 0; bottom: 0; background: var(--zone); }
+.km-load__fill { position: absolute; left: 0; top: 0; bottom: 0; border-radius: var(--radius-pill); transition: width .3s ease; }
+.km-load__tick { position: absolute; top: 0; bottom: 0; width: 1.5px; margin-left: -.75px; background: var(--good); opacity: .7; }
+
+/* ---------- StatusTag ---------- */
+.km-status {
+  flex: none; display: inline-flex; align-items: center; gap: 3px; height: 22px; padding: 0 8px 0 6px;
+  border-radius: var(--radius-pill); font-size: 12px; font-weight: 600; line-height: 1; white-space: nowrap;
+}
+.km-status--low { background: var(--bad-soft); color: var(--bad); }
+.km-status--under, .km-status--vhigh, .km-status--cap { background: var(--warn-soft); color: var(--warn); }
+.km-status--high { background: var(--surface-sunken); color: var(--ink); }
+.km-status--ok { background: var(--good-soft); color: var(--good); }
+
+/* ---------- StatTile ---------- */
+.km-stat { display: flex; flex-direction: column; gap: 2px; min-width: 116px; padding: 10px var(--space-4) 12px; border: 1px solid var(--line); border-radius: var(--radius-lg); background: var(--surface); }
+.km-stat__value { font-family: var(--font-display); font-size: 34px; line-height: 36px; font-weight: 700; font-variant-numeric: lining-nums tabular-nums; }
+.km-stat__value small { font-size: 20px; color: var(--ink-muted); font-weight: 600; }
+.km-stat__label { font-size: 13px; line-height: 18px; color: var(--ink-muted); }
+
+/* ---------- MuscleTooltip ---------- */
+.km-tip {
+  width: 264px; padding: var(--space-3) 14px; border: 1px solid var(--line); border-radius: var(--radius-md);
+  background: var(--surface); box-shadow: var(--shadow-pop); font-size: 13px; line-height: 18px; color: var(--ink);
+}
+.km-tip__title { font-size: 15px; line-height: 20px; font-weight: 600; }
+.km-tip__big { display: flex; align-items: baseline; gap: 6px; margin: 2px 0 6px; color: var(--ink-muted); }
+.km-tip__big b { font-family: var(--font-display); font-size: 26px; line-height: 28px; font-weight: 700; color: var(--ink); font-variant-numeric: lining-nums; }
+.km-tip__none { color: var(--ink-muted); }
+.km-tip__list { display: flex; flex-direction: column; gap: 5px; margin: 10px 0 0; padding: 10px 0 0; border-top: 1px solid var(--line); list-style: none; }
+.km-tip__list li { display: flex; align-items: baseline; gap: var(--space-2); }
+.km-tip__name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.km-tip__day { color: var(--ink-muted); white-space: nowrap; }
+.km-tip__list b { font-weight: 600; font-variant-numeric: tabular-nums; }
+
+/* ---------- Panel, Hint ---------- */
+.km-panel { border: 1px solid var(--line); border-radius: var(--radius-lg); background: var(--surface); min-width: 0; }
+.km-panel__head { display: flex; align-items: flex-start; gap: var(--space-3); padding: var(--space-4) var(--space-4) var(--space-2); }
+.km-panel__titles { flex: 1; min-width: 0; }
+.km-panel__title { margin: 0; font-family: var(--font-display); font-size: 22px; line-height: 26px; font-weight: 700; }
+.km-panel__sub { margin-top: 2px; font-size: 13px; line-height: 18px; color: var(--ink-muted); }
+.km-panel__actions { display: flex; gap: var(--space-2); }
+.km-panel__body { padding: var(--space-2) var(--space-4) var(--space-4); }
+.km-hint { display: flex; gap: var(--space-2); margin: 0; font-size: 13px; line-height: 18px; color: var(--ink-muted); }
+.km-hint .km-icon { margin-top: 1px; }
+
+/* ---------- ExerciseDetail ---------- */
+.km-detail { display: flex; flex-direction: column; gap: var(--space-5); }
+.km-detail__top { display: flex; align-items: flex-start; gap: var(--space-4); }
+.km-anim { flex: none; width: 240px; margin: 0; display: flex; flex-direction: column; gap: var(--space-2); }
+.km-anim img { display: block; width: 240px; height: 240px; object-fit: contain; border: 1px solid var(--line); border-radius: var(--radius-md); background: var(--thumb); }
+.km-anim__bar { display: flex; align-items: center; justify-content: center; gap: var(--space-2); flex-wrap: wrap; min-height: var(--control-sm); text-align: center; }
+.km-anim__status { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; line-height: 18px; color: var(--ink-muted); }
+.km-anim__status--err { color: var(--bad); }
+.km-detail__action { margin-top: var(--space-4); }
+@media (max-width: 560px) {
+  .km-detail__top { flex-direction: column; align-items: stretch; }
+  .km-anim, .km-anim img { width: 100%; height: auto; aspect-ratio: 1; }
+  .km-anim { max-width: 320px; align-self: center; }
+}
+.km-detail__head { flex: 1; min-width: 0; }
+.km-detail__title { margin: 0; font-family: var(--font-display); font-size: 28px; line-height: 30px; font-weight: 700; }
+.km-detail__orig { margin-top: 4px; font-size: 13px; line-height: 18px; color: var(--ink-muted); }
+.km-detail__chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+.km-detail__muscles { display: flex; flex-direction: column; margin: 0 calc(var(--space-3) * -1) var(--space-2); }
+.km-section-title { margin: 0 0 var(--space-2); font-size: 13px; line-height: 18px; font-weight: 600; color: var(--ink); }
+.km-section-title span { font-weight: 500; color: var(--ink-muted); }
+.km-steps { display: flex; flex-direction: column; gap: 10px; margin: 0; padding: 0; list-style: none; counter-reset: km-step; }
+.km-steps li { display: grid; grid-template-columns: 24px 1fr; gap: 10px; font-size: 14px; line-height: 20px; }
+.km-steps li::before {
+  counter-increment: km-step; content: counter(km-step); display: grid; place-items: center; width: 24px; height: 24px;
+  border-radius: 50%; background: var(--surface-sunken); color: var(--ink-muted); font-size: 12px; font-weight: 600;
+}
+
+/* ---------- экран: раскладка ---------- */
+.km-screen { max-width: 1320px; margin: 0 auto; padding: var(--space-6); display: flex; flex-direction: column; gap: var(--space-5); }
+.km-screen__top { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--space-4) var(--space-6); }
+.km-screen__brand { flex: 1; min-width: 240px; }
+.km-screen__title { margin: 0; font-family: var(--font-display); font-size: 44px; line-height: 48px; font-weight: 700; letter-spacing: -.01em; }
+.km-screen__sub { margin-top: 4px; font-size: 14px; line-height: 20px; color: var(--ink-muted); }
+.km-screen__stats { display: flex; gap: var(--space-2); flex-wrap: wrap; }
+.km-screen__bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-3); }
+.km-screen__grid { display: grid; grid-template-columns: minmax(340px, 400px) minmax(320px, 1fr) minmax(300px, 360px); gap: var(--space-4); align-items: start; }
+.km-screen__list { display: flex; flex-direction: column; gap: var(--space-2); }
+@media (max-width: 1100px) { .km-screen__grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } .km-screen__map { grid-column: 1 / -1; order: -1; } }
+@media (max-width: 760px) { .km-screen { padding: var(--space-4); } .km-screen__grid { grid-template-columns: minmax(0, 1fr); } .km-screen__title { font-size: 36px; line-height: 40px; } }
+.km-thumb--xs { width: 32px; height: 32px; border-radius: var(--radius-sm); }
+
+/* ============================================================
+   Дневник: запись тренировок
+   ============================================================ */
+
+/* ---------- ModeNav: «Программа» / «Дневник» ---------- */
+.km-nav { display: flex; gap: var(--space-1); margin: 6px 0 0 calc(var(--space-3) * -1); }
+.km-nav__item {
+  position: relative; display: inline-flex; align-items: center; gap: var(--space-2); height: var(--control-md); padding: 0 var(--space-3);
+  border: 0; border-radius: var(--radius-sm); background: none; color: var(--ink-muted);
+  font: inherit; font-size: 16px; font-weight: 600; cursor: pointer; white-space: nowrap;
+}
+.km-nav__item:hover { color: var(--ink); background: var(--surface-sunken); }
+.km-nav__item[aria-current="page"] { color: var(--ink); }
+.km-nav__item[aria-current="page"]::after {
+  content: ""; position: absolute; left: var(--space-3); right: var(--space-3); bottom: 1px; height: 2px; border-radius: 2px; background: var(--accent);
+}
+.km-nav__item:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+
+/* ---------- WeekNav: неделя назад / вперёд ---------- */
+.km-weeknav { display: flex; align-items: center; gap: var(--space-1); padding: 4px; border-radius: var(--radius-md); background: var(--surface-sunken); }
+.km-weeknav__label { display: flex; flex-direction: column; align-items: center; min-width: 176px; padding: 0 var(--space-2); text-align: center; }
+.km-weeknav__range { font-size: 14px; line-height: 18px; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.km-weeknav__rel { font-size: 12px; line-height: 16px; color: var(--ink-muted); }
+.km-weeknav .km-btn--ghost:hover:not(:disabled) { background: var(--surface); }
+
+/* ---------- SessionCard: тренировка недели в дневнике ---------- */
+.km-sescard { display: flex; flex-direction: column; gap: var(--space-3); padding: var(--space-4); }
+.km-sescard--todo { background: transparent; border-style: dashed; border-color: var(--line-strong); }
+.km-sescard__head { display: flex; align-items: flex-start; gap: var(--space-3); }
+.km-sescard__n {
+  flex: none; display: grid; place-items: center; width: 40px; height: 40px; border-radius: var(--radius-md);
+  background: var(--accent); color: var(--on-accent); font-family: var(--font-display); font-size: 24px; font-weight: 700; font-variant-numeric: lining-nums;
+}
+.km-sescard--todo .km-sescard__n { background: var(--surface-sunken); color: var(--ink-muted); }
+.km-sescard__main { flex: 1; min-width: 0; }
+.km-sescard__title { margin: 0; font-family: var(--font-display); font-size: 24px; line-height: 28px; font-weight: 700; font-variant-numeric: lining-nums; }
+.km-sescard__meta { margin-top: 2px; font-size: 13px; line-height: 18px; color: var(--ink-muted); font-variant-numeric: tabular-nums; }
+.km-sescard__rows { display: flex; flex-direction: column; gap: 6px; }
+.km-sescard__actions { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+
+/* ---------- SessionHeader: шапка записи ---------- */
+.km-seshead { display: flex; flex-direction: column; gap: var(--space-3); padding: var(--space-4); }
+.km-seshead__top { display: flex; align-items: center; gap: var(--space-3); }
+.km-seshead__title { margin: 0; font-family: var(--font-display); font-size: 28px; line-height: 32px; font-weight: 700; font-variant-numeric: lining-nums; }
+.km-seshead__meta { margin-top: 2px; font-size: 13px; line-height: 18px; color: var(--ink-muted); font-variant-numeric: tabular-nums; }
+.km-seshead__row { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: var(--space-3); }
+.km-date { display: inline-flex; flex-direction: column; gap: 2px; }
+.km-date span { font-size: 12px; line-height: 16px; font-weight: 600; color: var(--ink-muted); }
+.km-date input {
+  height: var(--control-sm); padding: 0 10px; border: 1px solid var(--line-strong); border-radius: var(--radius-sm);
+  background: var(--surface); color: var(--ink); font: inherit; font-size: 14px; font-variant-numeric: tabular-nums;
+}
+.km-date input:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+
+/* ---------- LogExercise: упражнение в записи ---------- */
+.km-ex--log { display: flex; flex-direction: column; gap: var(--space-3); padding: var(--space-3); }
+.km-ex__top { display: grid; grid-template-columns: var(--thumb-md) minmax(0, 1fr) auto; align-items: start; column-gap: var(--space-3); }
+.km-ex__top .km-playthumb .km-thumb { width: var(--thumb-md); height: var(--thumb-md); }
+.km-ex__count { margin-top: 2px; }
+.km-prev { font-size: 13px; line-height: 18px; color: var(--ink-muted); font-variant-numeric: tabular-nums; }
+.km-prev b { font-weight: 600; color: var(--ink); }
+.km-ex__foot { display: flex; justify-content: space-between; gap: var(--space-2); }
+
+/* ---------- ExerciseHistory: записи упражнения ---------- */
+.km-history { display: flex; flex-direction: column; margin: 0; padding: 0; list-style: none; }
+.km-history li { display: grid; grid-template-columns: 88px minmax(0, 1fr); gap: var(--space-3); align-items: center; padding: 8px 0; border-top: 1px solid var(--line); }
+.km-history li:first-child { border-top: 0; }
+.km-history__date { font-size: 13px; line-height: 18px; color: var(--ink-muted); font-variant-numeric: tabular-nums; }
+
+/* дневник на телефоне: запись выше карты */
+@media (max-width: 1100px) {
+  .km-screen__grid--list-first { grid-auto-flow: row dense; }
+  .km-screen__grid--list-first .km-screen__map { order: 0; }
+}
+@media (max-width: 760px) {
+  .km-weeknav { flex: 1; justify-content: space-between; }
+  .km-weeknav__label { min-width: 0; }
+}
+.km-newses { display: flex; flex-direction: column; gap: var(--space-2); padding: var(--space-2) var(--space-1); }
+.km-newses__label { font-size: 13px; line-height: 18px; font-weight: 600; color: var(--ink-muted); }
+/* открытая запись на телефоне: итоги и файлы прячем — подходы сразу под шапкой */
+@media (max-width: 760px) {
+  .km-screen--focus .km-screen__stats, .km-screen--focus .km-screen__tools { display: none; }
+}
+/* строка упражнения в кратких карточках недели */
+.km-weekrow { display: flex; align-items: center; gap: 10px; font-size: 14px; line-height: 20px; }
+.km-weekrow span:nth-child(2) { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.km-weekrow span:last-child { color: var(--ink-muted); font-size: 13px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+/* ---------- VolumeGuide: «Откуда норма» ---------- */
+.km-guide { display: flex; flex-direction: column; gap: var(--space-5); }
+.km-guide__lead { margin: calc(var(--space-2) * -1) 0 0; font-size: 15px; line-height: 22px; color: var(--ink); }
+.km-guide__lead b { font-weight: 600; }
+.km-guide__text { margin: 0; font-size: 14px; line-height: 20px; color: var(--ink); }
+.km-guide__text .km-status { vertical-align: -5px; }
+.km-normlist { display: flex; flex-direction: column; margin: 0; padding: 0; list-style: none; }
+.km-normlist li {
+  display: grid; grid-template-columns: 124px 88px minmax(0, 1fr); align-items: baseline; column-gap: var(--space-3);
+  padding: 10px 0; border-top: 1px solid var(--line);
+}
+.km-normlist li:first-child { border-top: 0; }
+.km-normlist .km-status { justify-self: start; align-self: center; }
+.km-normlist__range { font-size: 14px; line-height: 20px; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.km-normlist__text { font-size: 13px; line-height: 18px; color: var(--ink-muted); }
+@media (max-width: 560px) {
+  .km-normlist li { grid-template-columns: auto minmax(0, 1fr); row-gap: 4px; }
+  .km-normlist__text { grid-column: 1 / -1; }
+}
+.km-sources { display: flex; flex-direction: column; gap: 6px; margin: 0; padding-left: 20px; font-size: 13px; line-height: 18px; color: var(--ink-muted); }
+.km-sources a { color: var(--accent-ink); text-decoration: underline; text-decoration-color: var(--line-strong); text-underline-offset: 2px; }
+.km-sources a:hover { text-decoration-color: currentColor; }
+.km-sources a:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; border-radius: 2px; }
+
+/* ============================================================
+   Приложение
+   ============================================================ */
+html { background: var(--bg); }
+.km-selectwrap { position: relative; display: inline-flex; flex: none; }
+.km-select {
+  height: var(--control-sm); padding: 0 32px 0 14px; border: 1px solid var(--line-strong); border-radius: var(--radius-pill);
+  background: var(--surface); color: var(--ink); font: inherit; font-size: 13px; font-weight: 500; cursor: pointer;
+  -webkit-appearance: none; appearance: none;
+}
+.km-select:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.km-selectwrap .km-icon { position: absolute; right: 10px; top: 8px; color: var(--ink-muted); pointer-events: none; }
+.km-sheet { max-width: 600px; }
+.km-sheet__bar { display: flex; justify-content: space-between; align-items: center; padding: var(--space-3) var(--space-3) 0 var(--space-4); }
+.km-sheet__body { padding: 0 var(--space-6) var(--space-6); overflow-y: auto; }
+.km-sheet__add { margin-top: var(--space-4); }
+.km-weekday { display: flex; flex-direction: column; gap: var(--space-3); padding: var(--space-4); }
+/* ---------- Скоуп мышцы: упражнения программы, которые её нагружают ---------- */
+.km-scope { display: flex; flex-direction: column; gap: var(--space-3); padding: var(--space-4); }
+.km-scope__head { display: flex; align-items: flex-start; gap: var(--space-3); }
+.km-scope__dot { flex: none; width: 12px; height: 12px; margin-top: 8px; border-radius: 50%; background: var(--accent); }
+.km-scope__titles { flex: 1; min-width: 0; }
+.km-scope__label { margin: var(--space-2) 0 0; font-size: 12px; line-height: 16px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: var(--ink-muted); }
+.km-scope__row {
+  display: grid; grid-template-columns: var(--thumb-md) minmax(0, 1fr) auto; align-items: center; column-gap: var(--space-3);
+  width: 100%; padding: var(--space-2); border: 1px solid var(--line); border-radius: var(--radius-md);
+  background: var(--surface); font: inherit; color: inherit; text-align: left; cursor: pointer; transition: border-color .15s ease, background .15s ease;
+}
+.km-scope__row:hover { border-color: var(--line-strong); background: var(--surface-hover); }
+.km-scope__row:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.km-muted { margin: 0; font-size: 13px; line-height: 18px; color: var(--ink-muted); }
+.km-muted b { color: var(--ink); font-weight: 600; }
+.km-loadlist { margin: 0 calc(var(--space-3) * -1); }
+.km-tip-float { position: fixed; z-index: 40; pointer-events: none; }
+.km-foot { margin-top: var(--space-4); font-size: 12px; line-height: 18px; color: var(--ink-muted); text-align: center; }
+.km-foot a { color: var(--ink-muted); }
+@media (max-width: 760px) {
+  .km-screen__stats { width: 100%; }
+  .km-screen__stats .km-stat { flex: 1; min-width: 0; }
+}
+</style>
+</head>
+<body>
+<div class="km-screen" id="screen">
+  <header class="km-screen__top">
+    <div class="km-screen__brand">
+      <h1 class="km-screen__title">Карта мышц</h1>
+      <nav class="km-nav" id="nav" aria-label="Разделы"></nav>
+    </div>
+    <div class="km-screen__stats" id="stats"></div>
+  </header>
+
+  <div class="km-screen__bar">
+    <div id="tabs" style="min-width:0;max-width:100%"></div>
+    <div class="km-row km-screen__tools" style="gap:8px" id="tools"></div>
+  </div>
+
+  <div class="km-screen__grid" id="grid">
+    <div class="km-screen__list" id="list"></div>
+
+    <section class="km-panel km-screen__map">
+      <header class="km-panel__head">
+        <div class="km-panel__titles"><h2 class="km-panel__title" id="mapTitle"></h2><div class="km-panel__sub" id="mapSub"></div></div>
+        <div class="km-panel__actions" id="mapActions"></div>
+      </header>
+      <div class="km-panel__body">
+        <div class="km-stack" style="gap:20px;padding-top:8px">
+          <div class="km-bodymap" id="bodymap"></div>
+          <div id="legend"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="km-panel" id="loadPanel"></section>
+  </div>
+
+  <footer class="km-foot">
+    Данные: <a href="https://github.com/hasaneyldrm/exercises-dataset" target="_blank" rel="noopener">hasaneyldrm/exercises-dataset</a> (MIT), 1324 упражнения ·
+    локальные изображения © <a href="https://gymvisual.com/" target="_blank" rel="noopener">Gym visual</a> ·
+    шрифты Onest и Cormorant Garamond (SIL Open Font License)
+  </footer>
+</div>
+
+<div id="tip" class="km-tip km-tip-float" hidden></div>
+<div id="modal"></div>
+<input type="file" id="fImport" accept="application/json" hidden>
+
+<script src="data/exercises.js"></script>
+<script src="data/body.js"></script>
+<script>
+/* ============================================================
+   1. Мышечные группы
+   ============================================================ */
+const MUSCLES = [
+  ['chest',      'Грудные'],
+  ['lats',       'Широчайшие'],
+  ['upper_back', 'Верх спины'],
+  ['traps',      'Трапеции'],
+  ['lower_back', 'Разгибатели спины'],
+  ['delt_front', 'Дельта передняя'],
+  ['delt_side',  'Дельта средняя'],
+  ['delt_rear',  'Дельта задняя'],
+  ['biceps',     'Бицепс'],
+  ['triceps',    'Трицепс'],
+  ['forearms',   'Предплечья'],
+  ['abs',        'Пресс'],
+  ['obliques',   'Косые живота'],
+  ['glutes',     'Ягодицы'],
+  ['quads',      'Квадрицепс'],
+  ['hamstrings', 'Бицепс бедра'],
+  ['adductors',  'Приводящие'],
+  ['calves',     'Икры'],
+  ['neck',       'Шея'],
+  ['cardio',     'Кардио'],
+];
+const RU = Object.fromEntries(MUSCLES);
+const ORDER = MUSCLES.map(m => m[0]);
+const GROUPS = ORDER.filter(g => g !== 'cardio');          // 19 групп, которые оцениваем по объёму
+const UNRATED = new Set(['forearms', 'obliques', 'adductors', 'neck', 'cardio']);  // мелкие и косвенные — без оценки
+
+/* Правила для дельт: датасет не делит их на пучки, определяем по названию */
+const DELT_RULES = [
+  [/rear delt|reverse fly|rear lateral|reverse machine fly|rear fly|face pull|reverse pec deck|rear deltoid|bent-over lateral|bent over lateral/, {delt_rear:1}],
+  [/upright row/,                          {delt_side:.55, delt_front:.2, traps:.25}],
+  [/full can|scaption|scapular plane/,     {delt_side:.6,  delt_front:.4}],
+  [/lateral raise|side raise|lateral rise/, {delt_side:.85, delt_front:.15}],
+  [/front raise|forward raise|y-raise|front lateral/, {delt_front:.85, delt_side:.15}],
+  [/incline.*(press|push)/,                {delt_front:.75, delt_side:.25}],
+  [/decline.*(press|push)/,                {delt_front:.45, delt_side:.35, delt_rear:.2}],
+  [/press|military|overhead|thruster|snatch|jerk|clean|push-up|pushup/, {delt_front:.6, delt_side:.4}],
+];
+const DELT_DEF = {delt_front:.4, delt_side:.4, delt_rear:.2};
+function delts(name){
+  const n = name.toLowerCase();
+  for (const [re, w] of DELT_RULES) if (re.test(n)) return w;
+  return DELT_DEF;
+}
+
+/* target -> группы */
+const T_MAP = {
+  'abs':{abs:1}, 'pectorals':{chest:1}, 'biceps':{biceps:1}, 'glutes':{glutes:1},
+  'triceps':{triceps:1}, 'lats':{lats:1}, 'calves':{calves:1}, 'quads':{quads:1},
+  'forearms':{forearms:1}, 'hamstrings':{hamstrings:1}, 'traps':{traps:1},
+  'adductors':{adductors:1}, 'abductors':{glutes:1}, 'spine':{lower_back:1},
+  'upper back':{upper_back:.7, lats:.15, traps:.15},
+  'serratus anterior':{obliques:.6, chest:.4},
+  'levator scapulae':{neck:.6, traps:.4},
+  'cardiovascular system':{cardio:1},
+};
+/* secondary_muscles -> группы */
+const S_MAP = {
+  'hamstrings':{hamstrings:1}, 'forearms':{forearms:1}, 'triceps':{triceps:1},
+  'biceps':{biceps:1}, 'quadriceps':{quads:1}, 'calves':{calves:1}, 'glutes':{glutes:1},
+  'chest':{chest:1}, 'upper chest':{chest:1}, 'obliques':{obliques:1},
+  'lower back':{lower_back:1}, 'rhomboids':{upper_back:1}, 'trapezius':{traps:1},
+  'traps':{traps:1}, 'upper back':{upper_back:1}, 'brachialis':{biceps:1},
+  'rear deltoids':{delt_rear:1}, 'lats':{lats:1}, 'latissimus dorsi':{lats:1},
+  'core':{abs:.7, obliques:.3}, 'abdominals':{abs:1}, 'lower abs':{abs:1},
+  'hip flexors':{quads:.6, abs:.4}, 'back':{lats:.6, upper_back:.4},
+  'ankles':{calves:1}, 'feet':{calves:1}, 'ankle stabilizers':{calves:1},
+  'soleus':{calves:1}, 'shins':{calves:1},
+  'rotator cuff':{delt_rear:.6, upper_back:.4},
+  'wrists':{forearms:1}, 'wrist flexors':{forearms:1}, 'wrist extensors':{forearms:1},
+  'hands':{forearms:1}, 'grip muscles':{forearms:1},
+  'groin':{adductors:1}, 'inner thighs':{adductors:1},
+  'sternocleidomastoid':{neck:1},
+};
+const SEC_W = 0.5;   // вспомогательная мышца = полподхода
+
+/* Инвентарь и части тела по-русски */
+const EQUIPMENT = {
+  'body weight': 'Свой вес', 'cable': 'Блок', 'leverage machine': 'Тренажёр', 'assisted': 'С поддержкой',
+  'medicine ball': 'Медбол', 'stability ball': 'Фитбол', 'band': 'Резинка', 'barbell': 'Штанга', 'rope': 'Канат',
+  'dumbbell': 'Гантели', 'ez barbell': 'EZ-гриф', 'sled machine': 'Платформа', 'upper body ergometer': 'Ручной эргометр',
+  'kettlebell': 'Гиря', 'olympic barbell': 'Олимпийская штанга', 'weighted': 'С отягощением', 'bosu ball': 'Босу',
+  'resistance band': 'Эспандер', 'roller': 'Ролик', 'skierg machine': 'Лыжный тренажёр', 'hammer': 'Кувалда',
+  'smith machine': 'Машина Смита', 'wheel roller': 'Ролик для пресса', 'stationary bike': 'Велотренажёр',
+  'tire': 'Покрышка', 'trap bar': 'Трэп-гриф', 'elliptical machine': 'Эллипс', 'stepmill machine': 'Степпер',
+};
+const BODY_PART = {
+  'chest': 'Грудь', 'back': 'Спина', 'shoulders': 'Плечи', 'upper arms': 'Руки', 'lower arms': 'Предплечья',
+  'waist': 'Пресс', 'upper legs': 'Бёдра', 'lower legs': 'Голени', 'neck': 'Шея', 'cardio': 'Кардио',
+};
+const PARTS = ['chest', 'back', 'shoulders', 'upper arms', 'lower arms', 'waist', 'upper legs', 'lower legs', 'cardio', 'neck'];
+/* Шаг веса кнопками «−» / «+»: 2,5 кг, у гирь — 4 кг. Любой вес можно вписать с клавиатуры. */
+const WEIGHT_STEP = { 'kettlebell': 4 };
+
+/* ============================================================
+   2. Данные
+   ============================================================ */
+const EX = window.EXERCISES;
+const BY_ID = Object.fromEntries(EX.map(e => [e.id, e]));
+
+/** Вклад одного подхода упражнения: {группа: доля подхода} */
+const _cache = {};
+function contrib(ex){
+  if (_cache[ex.id]) return _cache[ex.id];
+  const out = {};
+  const add = (w, k) => { for (const g in w) out[g] = (out[g]||0) + w[g]*k; };
+  add(primaryOf(ex), 1);
+  for (const s of ex.s){
+    const key = s.toLowerCase();
+    const w = (key === 'shoulders' || key === 'deltoids') ? delts(ex.n) : S_MAP[key];
+    if (w) add(w, SEC_W);
+  }
+  return _cache[ex.id] = out;
+}
+/** Основные мышцы упражнения (target) */
+function primaryOf(ex){ return ex.t === 'delts' ? delts(ex.n) : (T_MAP[ex.t] || {}); }
+/** Роли мышц: основная / вспомогательная */
+function rolesOf(ex){
+  const prim = primaryOf(ex), c = contrib(ex), out = {};
+  for (const g in c) out[g] = prim[g] ? 'primary' : 'secondary';
+  return out;
+}
+function mainMuscle(ex){
+  const prim = primaryOf(ex); let best = null;
+  for (const g in prim) if (!best || prim[g] > prim[best]) best = g;
+  return best;
+}
+const isBW = ex => ex.e === 'body weight';
+const stepOf = ex => WEIGHT_STEP[ex.e] || 2.5;
+const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
+const titleOf = (it, ex) => it.title || cap(ex.n);
+const metaOf = ex => {
+  const m = mainMuscle(ex);
+  return (m ? RU[m] : (BODY_PART[ex.b] || ex.b)) + ' · ' + (EQUIPMENT[ex.e] || ex.e);
+};
+const stepsOf = ex => (ex.ru || []).filter(s => !/^Повторите/.test(s));
+
+/* ============================================================
+   3. Программа: только упражнения — подходы, вес и повторы пишутся в дневник
+   ============================================================ */
+const DEFAULT = {
+  days: [
+    {name: 'Тренировка 1', items: [
+      {id: '0314', title: 'Жим гантелями (наклон 30°)'},
+      {id: '0596', title: 'Бабочка', note: 'зажим 3'},
+      {id: '0070', title: 'Скамья для бицепса', note: 'гриф 10 + 2 × 2 кг'},
+      {id: '2963', title: 'Уголок (на брусьях)'},
+      {id: '0200', title: 'Трицепс канатная штука'},
+      {id: '0318', title: 'Бицепс на наклонной'},
+      {id: '0311', title: 'Подъём гантелей на дельту (в полустороны)', note: 'локти ~90°'},
+    ]},
+    {name: 'Тренировка 2', items: [
+      {id: '0652', title: 'Подтягивания'},
+      {id: '0292', title: 'Тяга гантели одной рукой (упор в скамью)', note: 'колено и ладонь на скамье, спина горизонтально'},
+      {id: '0233', title: 'Тяга каната к лицу', note: 'канат от бицепса, локти до уровня подбородка'},
+      {id: '0150', title: 'Тяга верхнего блока сидя', note: 'прямая рукоять'},
+      {id: '0405', title: 'Жим гантелей сидя'},
+      {id: '0126', title: 'Сгибание кистей со штангой сидя', note: 'предплечья на бёдрах'},
+      {id: '0489', title: 'Гиперэкстензия'},
+    ]},
+    {name: 'Тренировка 3', items: [
+      {id: '0770', title: 'Присед в Смите'},
+      {id: '0336', title: 'Выпады с гантелями', note: 'поочерёдно, колено почти до пола; повторы — на каждую ногу'},
+      {id: '1463', title: 'Жим ногами 45°'},
+      {id: '0417', title: 'Подъём на носки с гантелями'},
+    ]},
+  ]
+};
+const KEY = 'muscle-map-program-v3', OLD_KEY = 'muscle-map-program-v2';
+
+/** Прошлые форматы хранили подходы (sets: число или [{kg, reps}]) — теперь у упражнения программы их нет */
+function migrate(old){
+  return {days: old.days.map((d, di) => ({
+    name: d.name || ('Тренировка ' + (di + 1)),
+    items: (d.items || []).filter(it => it && BY_ID[it.id])
+      .map(({id, title, note}) => ({id, ...(title ? {title} : {}), ...(note ? {note} : {})}))
+  }))};
+}
+function valid(p){ return p && Array.isArray(p.days) && p.days.length && p.days.every(d => Array.isArray(d.items)); }
+
+let P = null;
+try { const v3 = JSON.parse(localStorage.getItem(KEY)); if (valid(v3)) P = migrate(v3); } catch (e) {}
+if (!P) try { const v2 = JSON.parse(localStorage.getItem(OLD_KEY)); if (valid(v2)) P = migrate(v2); } catch (e) {}
+if (!P) P = structuredClone(DEFAULT);
+/* Что появилось в стартовой программе позже — один раз переносим в сохранённую программу.
+   Целый день — если там он пустой; отдельные упражнения (ids) — в конец дня, если их там нет.
+   Уберёшь потом сам — не вернётся. */
+const SEEDS = [
+  {key: 'muscle-map-seed-2', day: 1},
+  {key: 'muscle-map-seed-3', day: 2},
+  {key: 'muscle-map-seed-2-hyper', day: 1, ids: ['0489']},
+];
+try {
+  const todo = SEEDS.filter(s => !localStorage.getItem(s.key));
+  let changed = false;
+  for (const s of todo){
+    const d = P.days[s.day], def = DEFAULT.days[s.day].items;
+    if (!d) continue;
+    if (!s.ids){
+      if (!d.items.length){ d.items = structuredClone(def); changed = true; }
+    } else if (d.items.length){                   // день, очищенный вручную, не трогаем
+      for (const id of s.ids) if (!d.items.some(it => it.id === id)){
+        d.items.push(structuredClone(def.find(it => it.id === id))); changed = true;
+      }
+    }
+  }
+  if (changed) localStorage.setItem(KEY, JSON.stringify(P));
+  todo.forEach(s => localStorage.setItem(s.key, '1'));
+} catch (e) {}
+/* Дневник: что сделано на самом деле. Хранится отдельно — «Сбросить» программу его не трогает.
+   Запись: {id, date: 'ГГГГ-ММ-ДД', day: индекс тренировки программы или null, name, started,
+            items: [{id, title?, note?, sets: [{kg, reps}]}]} — только записанные подходы */
+const LOG_KEY = 'muscle-map-log-v1';
+function cleanLog(l){
+  if (!l || !Array.isArray(l.sessions)) return null;
+  return {sessions: l.sessions.filter(x => x && /^\d{4}-\d{2}-\d{2}$/.test(x.date) && Array.isArray(x.items)).map(x => ({
+    id: String(x.id || 's' + Math.random().toString(36).slice(2)), date: x.date, day: Number.isInteger(x.day) ? x.day : null,
+    name: String(x.name || 'Тренировка'), started: +x.started || 0,
+    items: x.items.filter(it => it && BY_ID[it.id] && Array.isArray(it.sets)).map(it => ({...it,
+      sets: it.sets.filter(y => y && y.done !== false)      // черновик прошлой версии: неотмеченные подходы не записаны
+        .map(y => ({kg: Math.max(0, +y.kg || 0), reps: Math.max(1, Math.round(+y.reps) || 1)}))}))
+  }))};
+}
+let L = null;
+try { L = cleanLog(JSON.parse(localStorage.getItem(LOG_KEY))); } catch (e) {}
+if (!L) L = {sessions: []};
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(P)); localStorage.setItem(LOG_KEY, JSON.stringify(L)); } catch (e) {} };
+
+let view = P.days[0].items.length ? 0 : 'week';   // 'week' | индекс тренировки
+let open = null;                                   // {d, i} — раскрытое упражнение
+let hiM  = null;                                   // выбранная мышца
+let mode = 'plan';                                 // 'plan' — программа, 'log' — дневник
+let cur  = null;                                   // id открытой записи дневника
+
+/* ---------- записи дневника ---------- */
+let wk = null;                                     // понедельник просматриваемой недели
+const sesById = id => L.sessions.find(x => x.id === id) || null;
+const curSes = () => sesById(cur);
+const byTime = (a, b) => a.date < b.date ? -1 : a.date > b.date ? 1 : (a.started || 0) - (b.started || 0);
+const weekSessions = w => L.sessions.filter(x => x.date >= w && x.date <= addDays(w, 6)).sort(byTime);
+function sesStats(x){
+  let n = 0, ton = 0;
+  x.items.forEach(it => it.sets.forEach(y => { n++; ton += y.kg * y.reps; }));
+  return {n, ton};
+}
+/** Последняя запись упражнения раньше записи ses */
+function prevOf(id, ses){
+  let best = null, sets = null;
+  for (const x of L.sessions){
+    if (x === ses || (ses && byTime(x, ses) >= 0)) continue;
+    const it = x.items.find(y => y.id === id && y.sets.length);
+    if (it && (!best || byTime(x, best) > 0)){ best = x; sets = it.sets; }
+  }
+  return best ? {s: best, sets} : null;
+}
+function historyOf(id, n = 6){
+  return L.sessions.slice().sort(byTime).reverse()
+    .map(x => { const it = x.items.find(y => y.id === id && y.sets.length); return it ? {s: x, sets: it.sets} : null; })
+    .filter(Boolean).slice(0, n);
+}
+/** Упражнения записи: тренировка программы по порядку, затем добавленные в запись */
+function sesRows(x){
+  const tpl = x.day != null && P.days[x.day] ? P.days[x.day].items : [];
+  const rows = tpl.map(t => ({id: t.id, tpl: t, i: x.items.findIndex(y => y.id === t.id)}));
+  const seen = new Set(tpl.map(t => t.id));
+  x.items.forEach((y, i) => { if (!seen.has(y.id)) rows.push({id: y.id, tpl: null, i}); });
+  return rows;
+}
+/** Вес и повторы следующего подхода. Образец — прошлый раз (впервые — 10 кг × 10 или свой вес):
+    пока повторяешь образец, идём по нему; поменял — повторяем твой последний подход */
+function nextSet(x, id){
+  const it = x.items.find(y => y.id === id), got = it ? it.sets : [], n = got.length;
+  const prev = prevOf(id, x), ref = prev ? prev.sets : null;
+  const same = ref && got.every((y, k) => ref[k] && ref[k].kg === y.kg && ref[k].reps === y.reps);
+  const s = n === 0 ? (ref && ref[0]) : (same && ref[n]) || got[n - 1];
+  return s ? {kg: s.kg, reps: s.reps} : {kg: isBW(BY_ID[id]) ? 0 : 10, reps: 10};
+}
+const dropSes = x => { const k = L.sessions.indexOf(x); if (k >= 0) L.sessions.splice(k, 1); };
+/** Уходим из записи: упражнения без подходов не храним, пустую запись — тоже */
+function leaveSes(){
+  const x = curSes();
+  if (x){ x.items = x.items.filter(it => it.sets.length); if (!x.items.length) dropSes(x); }
+  cur = null;
+}
+
+/* ============================================================
+   4. Подсчёт нагрузки
+   ============================================================ */
+/* Источник нагрузки — список тренировок [{items, tag}]. В дневнике считается каждый записанный подход,
+   в программе подходов нет — каждое упражнение считается один раз (perEx) */
+const planSrc = days => days.map(di => ({items: P.days[di].items, tag: 'Тр. ' + (di + 1), perEx: true}));
+const logSrc = list => list.map(x => ({tag: WD[dateOf(x.date).getDay()] + ' ' + dateOf(x.date).getDate(),
+  items: x.items}));
+const times = (t, it) => t.perEx ? 1 : it.sets.length;
+function score(src){
+  const out = {};
+  for (const t of src) for (const it of t.items){
+    const ex = BY_ID[it.id]; if (!ex) continue;
+    const c = contrib(ex);
+    for (const g in c) out[g] = (out[g]||0) + c[g]*times(t, it);
+  }
+  return out;
+}
+function breakdown(g, src){
+  const rows = [];
+  for (const t of src) for (const it of t.items){
+    const ex = BY_ID[it.id]; if (!ex) continue;
+    const v = (contrib(ex)[g]||0) * times(t, it);
+    if (v > 0.01) rows.push({name: titleOf(it, ex), tag: t.tag, v, role: rolesOf(ex)[g]});
+  }
+  return rows.sort((a, b) => b.v - a.v);
+}
+const activeDays = () => view === 'week' ? P.days.map((_, i) => i) : [view];
+const allDays = () => P.days.map((_, i) => i);
+const exCount = () => P.days.reduce((s, d) => s + d.items.length, 0);
+
+/* Шкала: ступени цвета. edges — с какого значения начинается ступень 2…5, ticks — подписи легенды.
+   week / day — подходы на мышцу в дневнике, plan — упражнения на мышцу в программе */
+const SCALES = {
+  week: {edges: [4, 10, 15, 20.5], ticks: ['4', '10', '15', '>20'], caption: 'Подходов на мышцу за неделю', norm: [10, 20], max: 30},
+  day:  {edges: [2, 4, 7, 11.5],   ticks: ['2', '4', '7', '>11'],   caption: 'Подходов на мышцу за тренировку', max: 12},
+  plan: {edges: [1, 2, 3, 4],      ticks: ['1', '2', '3', '4+'],    caption: 'Упражнений на мышцу (основная — 1, вспомогательная — ½)', max: 5},
+};
+const half = v => Math.round(v * 2) / 2;
+function level(v, mode){
+  const r = half(v || 0); if (!(r > 0)) return v > 0 ? 1 : 0;
+  let k = 1; SCALES[mode].edges.forEach((e, i) => { if (r >= e) k = i + 2; });
+  return k;
+}
+/* Норма для роста мышц — рабочие подходы на мышцу в неделю (до отказа или за 1–3 повтора до него).
+   Pelland et al., Sports Medicine 2026 (67 исследований): от 4 подходов рост заметен, дальше — с убывающей отдачей
+   (5–10 — самые «выгодные» подходы, 11–18 и 19–29 — всё дороже, 30+ — мало данных). IUSCA 2021: ~10 — минимум
+   для хорошего роста; Baz-Valle 2022: 12–20 — оптимум. Отсюда: <4 мало, 4–9½ ниже нормы, 10–20 норма,
+   20½–29½ выше нормы (рост идёт, но медленнее), 30+ очень много. Подробнее — окно «Откуда норма». */
+function status(g, v){
+  if (UNRATED.has(g)) return null;
+  const r = half(v || 0);
+  return r < 4 ? 'low' : r < 10 ? 'under' : r <= 20 ? 'ok' : r < 30 ? 'high' : 'vhigh';
+}
+/* За одну тренировку: после ~11 подходов на мышцу лишние уже не дают заметного прироста (Remmert et al., 2025) */
+const SESSION_CAP = 11;
+const dayStatus = (g, v) => !UNRATED.has(g) && half(v || 0) > SESSION_CAP ? 'cap' : null;
+const STATUS = {low: ['Мало', 'arrow-down'], under: ['Ниже нормы', 'arrow-down'], ok: ['Норма', 'check'],
+  high: ['Выше нормы', 'arrow-up'], vhigh: ['Очень много', 'arrow-up'], cap: ['Много за раз', 'arrow-up']};
+
+/* ============================================================
+   5. Форматирование и иконки
+   ============================================================ */
+function plural(n, f){ const a = Math.abs(n) % 100, b = a % 10; if (n % 1) return f[1]; if (a > 10 && a < 20) return f[2]; if (b > 1 && b < 5) return f[1]; if (b === 1) return f[0]; return f[2]; }
+const kg = v => String(Math.round(v * 100) / 100).replace('.', ',');
+function fsets(v){ const r = half(v); if (v > 0 && r === 0) return '<½'; const w = Math.floor(r); return r % 1 ? (w ? w + '½' : '½') : String(w); }
+const setsWord = v => half(v) % 1 ? 'подхода' : plural(half(v), ['подход', 'подхода', 'подходов']);
+const nSets = n => n + ' ' + plural(n, ['подход', 'подхода', 'подходов']);
+const nEx = n => n + ' ' + plural(n, ['упражнение', 'упражнения', 'упражнений']);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const LOCAL_ASSETS = location.protocol === 'file:' || ['localhost', '127.0.0.1'].includes(location.hostname);
+const PUBLIC_THUMB = 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="180" height="180" viewBox="0 0 180 180"><rect width="180" height="180" rx="18" fill="#e8ede9"/><path d="M47 71v38m14-50v62m58-62v62m14-50v38M61 90h58" fill="none" stroke="#496457" stroke-width="9" stroke-linecap="round"/></svg>');
+const img = ex => LOCAL_ASSETS ? `images/${ex.id}-${ex.m}.jpg` : PUBLIC_THUMB;
+document.addEventListener('error', e => {
+  if (e.target instanceof HTMLImageElement && e.target.getAttribute('src')?.startsWith('images/'))
+    e.target.src = PUBLIC_THUMB;
+}, true);
+const gif = ex => `https://raw.githubusercontent.com/hasaneyldrm/exercises-dataset/main/videos/${ex.id}-${ex.m}.gif`;
+const $ = s => document.querySelector(s);
+const fton = t => Math.round(t).toLocaleString('ru-RU');
+/** Подходы строкой, подряд идущие с одним весом — вместе: «7,5 кг × 12, 14 · 10 кг × 8» */
+function setsText(sets, bw){
+  if (bw) return sets.map(x => x.reps).join(', ') + ' повт.';
+  const g = [];
+  for (const x of sets){ const l = g[g.length - 1]; if (l && l.kg === x.kg) l.r.push(x.reps); else g.push({kg: x.kg, r: [x.reps]}); }
+  return g.map(y => (y.kg ? kg(y.kg) + ' кг' : 'свой вес') + ' × ' + y.r.join(', ')).join(' · ');
+}
+
+/* Даты: 'ГГГГ-ММ-ДД' в местном времени, неделя — с понедельника */
+const pad = n => String(n).padStart(2, '0');
+const isoOf = d => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+const dateOf = s => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d); };
+const addDays = (s, n) => { const d = dateOf(s); d.setDate(d.getDate() + n); return isoOf(d); };
+const today = () => isoOf(new Date());
+const weekOf = s => addDays(s, -((dateOf(s).getDay() + 6) % 7));
+const MONTHS = ['января', 'февраля', 'марта', 'апреля', 'мая', 'июня', 'июля', 'августа', 'сентября', 'октября', 'ноября', 'декабря'];
+const MON_S = ['янв', 'февр', 'марта', 'апр', 'мая', 'июня', 'июля', 'авг', 'сент', 'окт', 'нояб', 'дек'];
+const WD = ['вс', 'пн', 'вт', 'ср', 'чт', 'пт', 'сб'];
+const yearSfx = d => d.getFullYear() !== new Date().getFullYear() ? ' ' + d.getFullYear() : '';
+function fDay(s){
+  const d = dateOf(s), t = today();
+  return (s === t ? 'сегодня' : s === addDays(t, -1) ? 'вчера' : WD[d.getDay()]) + ', ' + d.getDate() + ' ' + MONTHS[d.getMonth()] + yearSfx(d);
+}
+const fShort = s => { const d = dateOf(s); return d.getDate() + ' ' + MON_S[d.getMonth()] + yearSfx(d); };
+function fWeek(w){
+  const a = dateOf(w), b = dateOf(addDays(w, 6));
+  return (a.getMonth() === b.getMonth() ? a.getDate() + '–' : a.getDate() + ' ' + MONTHS[a.getMonth()] + ' – ') + b.getDate() + ' ' + MONTHS[b.getMonth()] + yearSfx(b);
+}
+function weekRel(w){
+  const n = Math.round((dateOf(weekOf(today())) - dateOf(w)) / 6048e5);
+  return n === 0 ? 'эта неделя' : n === 1 ? 'прошлая неделя' : n + ' ' + plural(n, ['неделю', 'недели', 'недель']) + ' назад';
+}
+const hm = ts => { const d = new Date(ts); return d.getHours() + ':' + pad(d.getMinutes()); };
+
+const ICONS = {
+  plus: 'M12 5v14M5 12h14', minus: 'M5 12h14', close: 'M6.5 6.5l11 11M17.5 6.5l-11 11',
+  trash: 'M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4.5h6V7',
+  search: 'M11 4.5a6.5 6.5 0 1 1 0 13a6.5 6.5 0 0 1 0-13zM20 20l-4.3-4.3',
+  'chevron-down': 'M6 9l6 6 6-6', 'chevron-right': 'M9 6l6 6-6 6', check: 'M5 12.5l4.5 4.5L19 7.5',
+  play: 'M8 5.5v13l10.5-6.5z', info: 'M12 3a9 9 0 1 1 0 18a9 9 0 0 1 0-18zM12 11v5.5M12 7.6v.2',
+  pencil: 'M4 20h4L18.5 9.5a2.12 2.12 0 0 0-3-3L5 17v3zM13.5 8.5l3 3',
+  'arrow-up': 'M12 19V5M6 11l6-6 6 6', 'arrow-down': 'M12 5v14M6 13l6 6 6-6',
+  download: 'M12 4v11M7 10l5 5 5-5M5 20h14', upload: 'M12 20V9M7 14l5-5 5 5M5 4h14',
+  dumbbell: 'M3 10v4M6.5 7.5v9M17.5 7.5v9M21 10v4M6.5 12h11', reset: 'M4 12a8 8 0 1 0 2.4-5.7M4 4v4.5h4.5',
+  sun: 'M12 8a4 4 0 1 1 0 8a4 4 0 0 1 0-8zM12 2.5v2M12 19.5v2M4.6 4.6L6 6M18 18l1.4 1.4M2.5 12h2M19.5 12h2M4.6 19.4L6 18M18 6l1.4-1.4',
+  moon: 'M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z',
+  pause: 'M9 5.5v13M15 5.5v13', 'chevron-left': 'M15 6l-6 6 6 6',
+  list: 'M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01',
+  calendar: 'M5 5.5h14a1 1 0 0 1 1 1V19a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6.5a1 1 0 0 1 1-1zM4 10h16M8.5 3.5v4M15.5 3.5v4M8.5 14.5l2 2 4-4',
+};
+const icon = (name, size = 20, cls = '', sw = 1.75) =>
+  `<svg class="km-icon ${cls}" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="${ICONS[name]}"/></svg>`;
+
+/** Кнопка. attrs — строка атрибутов (data-act, aria-label…) */
+function btn(label, {v = 'secondary', size = 'md', ic, icR, block, cls: extra, attrs = '', disabled} = {}){
+  const s = size === 'sm' ? 16 : 20;
+  const cls = ['km-btn', 'km-btn--' + v, size !== 'md' && 'km-btn--' + size, block && 'km-btn--block', ic && !label && 'km-btn--icon', extra].filter(Boolean).join(' ');
+  return `<button type="button" class="${cls}" ${attrs}${disabled ? ' disabled' : ''}>${ic ? icon(ic, s) : ''}${label || ''}${icR ? icon(icR, s) : ''}</button>`;
+}
+const statusTag = s => s ? `<span class="km-status km-status--${s}">${icon(STATUS[s][1], 14, '', 2.2)}${STATUS[s][0]}</span>` : '';
+const hint = (text, ic = 'info') => `<p class="km-hint">${icon(ic, 16)}<span>${text}</span></p>`;
+
+/* ============================================================
+   6. Фигура
+   ============================================================ */
+const bodyHost = $('#bodymap');
+for (const side of ['front', 'back']){
+  const lines = BODY[side === 'front' ? 'linesFront' : 'linesBack'];
+  const paths = Object.entries(BODY[side]).map(([m, d]) => `<path class="km-m km-h0" data-m="${m}" d="${d}"/>`).join('')
+    + lines.map(d => `<path class="km-bline" d="${d}"/>`).join('');
+  bodyHost.insertAdjacentHTML('beforeend',
+    `<figure class="km-bodymap__fig"><figcaption class="km-bodymap__cap">${side === 'front' ? 'Спереди' : 'Сзади'}</figcaption>
+     <svg viewBox="${BODY.vb}" role="img" aria-label="${side === 'front' ? 'Вид спереди' : 'Вид сзади'}: нагрузка по мышцам">
+       <ellipse class="km-ground" cx="100" cy="481" rx="34" ry="4"/><path class="km-sil" d="${BODY.outline}"/>
+       <g>${paths}</g><g transform="${BODY.mirror}">${paths}</g></svg></figure>`);
+}
+
+function paintBody(vals, mode, hl){
+  bodyHost.querySelectorAll('.km-m').forEach(p => {
+    const m = p.dataset.m;
+    let cls = 'km-m km-h' + level(vals[m], mode);
+    if (hl) cls += hl.has(m) ? ' km-m--hi' : ' km-m--dim';
+    p.setAttribute('class', cls);
+  });
+}
+
+/* ============================================================
+   7. Рендер
+   ============================================================ */
+/** Что показывают карта и нагрузка: срез программы, неделя дневника или одна запись */
+function ctx(){
+  if (mode === 'plan')
+    return {src: planSrc(activeDays()), mode: 'plan', week: view === 'week', title: view === 'week' ? 'Вся программа' : P.days[view].name};
+  const x = curSes();
+  if (x) return {src: logSrc([x]), mode: 'day', log: true, title: x.name + ', ' + fShort(x.date)};
+  return {src: logSrc(weekSessions(wk)), mode: 'week', log: true, week: true, title: 'Неделя ' + fWeek(wk)};
+}
+
+function render(){
+  const fk = document.activeElement && document.activeElement.dataset ? document.activeElement.dataset.fk : null;
+  if (view !== 'week' && !P.days[view]) view = 'week';
+  if (open && !(P.days[open.d] && P.days[open.d].items[open.i])) open = null;
+  if (cur && !curSes()) cur = null;
+
+  const c = ctx(), vals = score(c.src);
+  const openIt = mode === 'plan' && open && open.d === view ? P.days[open.d].items[open.i] : null;
+  const openEx = openIt ? BY_ID[openIt.id] : null;
+  const hl = hiM ? new Set([hiM]) : openEx ? new Set(Object.keys(contrib(openEx))) : null;
+
+  renderTop(); renderBar(); renderTools();
+  $('#list').innerHTML = mode === 'plan' ? (hiM ? scopeList(hiM) : view === 'week' ? weekList() : dayList(view)) : cur ? sesEditor(curSes()) : logWeek();
+  $('#grid').classList.toggle('km-screen__grid--list-first', mode === 'log');
+  $('#screen').classList.toggle('km-screen--focus', mode === 'log' && !!cur);
+  $('#mapTitle').textContent = c.title;
+  $('#mapSub').textContent = hiM ? 'Выбрано: ' + RU[hiM] : openIt ? 'Подсвечено: ' + titleOf(openIt, openEx)
+    : c.log ? 'По записанным подходам · наведи на мышцу' : 'Наведи на мышцу или нажми на неё';
+  $('#mapActions').innerHTML = (hiM || openIt) ? btn('Сбросить', {v: 'ghost', size: 'sm', ic: 'close', attrs: 'data-act="clearhl" data-fk="clearhl"'}) : '';
+  paintBody(vals, c.mode, hl);
+  $('#legend').innerHTML = legend(c.mode);
+  $('#loadPanel').innerHTML = loadPanel(vals, c, hl);
+
+  if (fk){ const el = document.querySelector(`[data-fk="${fk}"]`); if (el && el !== document.activeElement) el.focus({preventScroll: true}); }
+  save();
+  try { localStorage.setItem('muscle-map-cur', mode === 'log' && cur ? cur : ''); } catch (e) {}
+}
+
+function renderTop(){
+  $('#nav').innerHTML = [['plan', 'Программа', 'list'], ['log', 'Дневник', 'calendar']].map(([id, l, ic]) =>
+    `<button type="button" class="km-nav__item"${mode === id ? ' aria-current="page"' : ''} data-act="mode" data-v="${id}" data-fk="nav-${id}">${icon(ic, 18)}${l}</button>`).join('');
+  if (mode === 'log'){
+    const ws = weekSessions(wk).filter(x => sesStats(x).n), planned = P.days.filter(d => d.items.length).length, done = score(logSrc(ws));
+    const sets = ws.reduce((a, x) => a + sesStats(x).n, 0);
+    $('#stats').innerHTML =
+      stat(ws.length, 'тренировок ' + (wk === weekOf(today()) ? 'на этой неделе' : 'за неделю'), planned && ws.length <= planned ? planned : null) +
+      stat(sets, plural(sets, ['подход записан', 'подхода записано', 'подходов записано'])) +
+      stat(GROUPS.filter(g => (done[g] || 0) >= 2).length, 'мышц в работе', GROUPS.length);
+    return;
+  }
+  const all = score(planSrc(allDays()));
+  const days = P.days.filter(d => d.items.length).length, exN = exCount();
+  const covered = GROUPS.filter(g => (all[g] || 0) >= 1).length;
+  $('#stats').innerHTML =
+    stat(days, plural(days, ['тренировка', 'тренировки', 'тренировок']) + ' в неделю') +
+    stat(exN, plural(exN, ['упражнение', 'упражнения', 'упражнений'])) +
+    stat(covered, 'мышц в работе', GROUPS.length);
+}
+function renderBar(){
+  if (mode === 'plan'){
+    const tabs = [{id: 'week', label: 'Неделя', meta: exCount() + ' упр.'}]
+      .concat(P.days.map((d, i) => { const n = d.items.length; return {id: i, n: i + 1, label: d.name, meta: n ? n + ' упр.' : 'пусто'}; }));
+    $('#tabs').innerHTML = `<div class="km-tabs" role="tablist" aria-label="Что показать">` + tabs.map(t => {
+      const on = view === t.id;
+      return `<button type="button" role="tab" class="km-tab" aria-selected="${on}" data-act="view" data-v="${t.id}" data-fk="tab-${t.id}">
+        ${t.n ? `<span class="km-tab__n">${t.n}</span>` : ''}<span>${esc(t.label)}</span><span class="km-tab__meta">${t.meta}</span></button>`;
+    }).join('') + '</div>';
+    return;
+  }
+  if (cur){ $('#tabs').innerHTML = btn('К неделе', {ic: 'chevron-left', attrs: 'data-act="toweek" data-fk="toweek"'}); return; }
+  const tw = weekOf(today());
+  $('#tabs').innerHTML = `<div class="km-row" style="gap:8px"><div class="km-weeknav" role="group" aria-label="Неделя">
+      ${btn('', {v: 'ghost', ic: 'chevron-left', attrs: 'aria-label="Предыдущая неделя" data-act="wk" data-dir="-1" data-fk="wk-prev"'})}
+      <div class="km-weeknav__label"><span class="km-weeknav__range">${fWeek(wk)}</span><span class="km-weeknav__rel">${weekRel(wk)}</span></div>
+      ${btn('', {v: 'ghost', ic: 'chevron-right', disabled: wk >= tw, attrs: 'aria-label="Следующая неделя" data-act="wk" data-dir="1" data-fk="wk-next"'})}
+    </div>${wk < tw ? btn('К этой неделе', {v: 'ghost', size: 'sm', attrs: 'data-act="wknow" data-fk="wknow"'}) : ''}</div>`;
+}
+const stat = (v, label, of) => `<div class="km-stat"><div class="km-stat__value">${v}${of != null ? `<small>/${of}</small>` : ''}</div><div class="km-stat__label">${label}</div></div>`;
+
+/* ---------- левая колонка ---------- */
+function dayHead(di){
+  const d = P.days[di];
+  return `<div class="km-dayhead"><span class="km-dayhead__n" aria-hidden="true">${di + 1}</span>
+    <div class="km-dayhead__main">
+      <label class="km-dayhead__name"><input class="km-dayhead__input" value="${esc(d.name)}" aria-label="Название тренировки" data-rename="${di}" data-fk="dayname-${di}">${icon('pencil', 16, 'km-dayhead__pen')}</label>
+      <div class="km-dayhead__meta">${nEx(d.items.length)}</div>
+    </div></div>`;
+}
+function dayList(di){
+  const d = P.days[di];
+  let h = dayHead(di);
+  if (!d.items.length)
+    return h + `<div class="km-empty"><span class="km-empty__icon" aria-hidden="true">${icon('dumbbell', 24)}</span>
+      <div class="km-empty__title">Тренировка пока пустая</div>
+      <p class="km-empty__text">Добавь первое упражнение — мышцы на карте подсветятся сразу.</p>
+      ${btn('Добавить упражнение', {v: 'primary', ic: 'plus', attrs: `data-act="pick" data-d="${di}" data-fk="pick-${di}"`})}</div>`;
+  d.items.forEach((it, ii) => { h += exItem(di, ii); });
+  return h + btn('Добавить упражнение', {size: 'lg', ic: 'plus', block: true, attrs: `data-act="pick" data-d="${di}" data-fk="pick-${di}"`});
+}
+function weekList(){
+  return P.days.map((d, di) => `<section class="km-panel"><div class="km-weekday">${dayHead(di)}` +
+    (d.items.length
+      ? `<div class="km-stack" style="gap:6px">` + d.items.map(it => { const ex = BY_ID[it.id]; return ex ?
+          `<div class="km-weekrow"><img class="km-thumb km-thumb--xs" src="${img(ex)}" alt="" loading="lazy"><span>${esc(titleOf(it, ex))}</span><span>${esc(RU[mainMuscle(ex)] || '')}</span></div>` : ''; }).join('') + '</div>'
+      : `<p class="km-muted">Пока пусто.</p>`) +
+    `<div>${btn(d.items.length ? 'Открыть тренировку' : 'Заполнить', {v: d.items.length ? 'ghost' : 'secondary', size: 'sm', icR: 'chevron-right', attrs: `data-act="view" data-v="${di}" data-fk="open-${di}"`})}</div>` +
+    `</div></section>`).join('');
+}
+
+/** Скоуп мышцы: упражнения программы, которые её нагружают — сначала где она основная, потом где помогает */
+function scopeList(g){
+  const days = activeDays(), rows = [];
+  days.forEach(di => P.days[di].items.forEach((it, ii) => {
+    const ex = BY_ID[it.id], role = ex && rolesOf(ex)[g];
+    if (role) rows.push({di, ii, it, ex, role});
+  }));
+  const prim = rows.filter(r => r.role === 'primary'), sec = rows.filter(r => r.role !== 'primary');
+  const where = view === 'week' ? 'в программе' : 'в «' + esc(P.days[view].name) + '»';
+  const row = r => `<button type="button" class="km-scope__row" data-act="scopeopen" data-d="${r.di}" data-i="${r.ii}" data-fk="sc-${r.di}-${r.ii}">
+      <img class="km-thumb" src="${img(r.ex)}" alt="" loading="lazy">
+      <span class="km-ex__main"><span class="km-ex__title">${esc(titleOf(r.it, r.ex))}</span>
+        <span class="km-ex__meta">${view === 'week' ? esc(P.days[r.di].name) + ' · ' : ''}${esc(EQUIPMENT[r.ex.e] || r.ex.e)}</span></span>
+      <span class="km-chip${r.role === 'primary' ? ' km-chip--accent' : ''}">${r.role === 'primary' ? 'основная' : 'помогает'}</span></button>`;
+  const group = (label, list) => list.length ? `<p class="km-scope__label">${label} · ${list.length}</p>` + list.map(row).join('') : '';
+  const other = view === 'week' ? 0 : P.days.reduce((n, d, di) => di === view ? n : n + d.items.filter(it => BY_ID[it.id] && rolesOf(BY_ID[it.id])[g]).length, 0);
+  return `<section class="km-panel km-scope" aria-label="Упражнения на мышцу ${RU[g]}">
+    <div class="km-scope__head"><span class="km-scope__dot" aria-hidden="true"></span>
+      <div class="km-scope__titles"><h2 class="km-panel__title">${RU[g]}</h2>
+        <div class="km-panel__sub">${rows.length ? nEx(rows.length) + ' ' + where : 'Пока не нагружается ' + where}</div></div>
+      ${btn('', {v: 'ghost', ic: 'close', attrs: 'aria-label="Закрыть — ко всем упражнениям" data-act="clearhl" data-fk="scope-close"'})}</div>
+    ${group('Основная мышца', prim)}${group('Помогает', sec)}
+    ${other ? `<p class="km-muted">Ещё ${nEx(other)} на эту мышцу — в других тренировках. ${btn('Вся программа', {v: 'ghost', size: 'sm', icR: 'chevron-right', attrs: 'data-act="view" data-v="week" data-keep="1" data-fk="scope-week"'})}</p>` : ''}
+    ${view === 'week' ? hint('Чтобы добавить упражнение на эту мышцу, открой нужную тренировку во вкладках сверху.')
+      : btn('Подобрать упражнение на эту мышцу', {ic: 'search', block: true, attrs: `data-act="pickm" data-d="${view}" data-m="${g}" data-fk="pickm"`})}
+  </section>`;
+}
+
+function exItem(di, ii){
+  const it = P.days[di].items[ii], ex = BY_ID[it.id];
+  if (!ex) return '';
+  const isOpen = !!(open && open.d === di && open.i === ii), bw = isBW(ex), k = `${di}-${ii}`;
+  let h = `<article class="km-ex${isOpen ? ' km-ex--open' : ''}">
+    <button type="button" class="km-ex__head" aria-expanded="${isOpen}" data-act="toggle" data-d="${di}" data-i="${ii}" data-fk="ex-${k}">
+      <img class="km-thumb" src="${img(ex)}" alt="" loading="lazy">
+      <span class="km-ex__main"><span class="km-ex__title">${esc(titleOf(it, ex))}</span><span class="km-ex__meta">${esc(metaOf(ex))}</span>${it.note ? `<span class="km-ex__note">${esc(it.note)}</span>` : ''}</span>
+      <span class="km-ex__chev" aria-hidden="true">${icon('chevron-down')}</span>
+    </button>`;
+  if (isOpen){
+    const roles = rolesOf(ex), c = contrib(ex), last = historyOf(it.id, 1)[0];
+    const muscles = Object.keys(roles).sort((a, b) => (roles[a] === 'primary' ? 0 : 1) - (roles[b] === 'primary' ? 0 : 1) || c[b] - c[a]);
+    h += `<div class="km-ex__body">
+      <div class="km-ex__muscles"><span class="km-ex__label">Работают:</span>${muscles.map(g => `<span class="km-chip km-chip--${roles[g] === 'primary' ? 'accent' : 'neutral'}">${RU[g]}</span>`).join('')}</div>
+      ${last ? `<div class="km-prev">В дневнике, ${fShort(last.s.date)}: <b>${setsText(last.sets, bw)}</b></div>` : ''}
+      <div class="km-ex__fields">
+        <label class="km-field"><span>Своё название</span><input value="${esc(it.title || '')}" placeholder="${esc(cap(ex.n))}" data-edit="title" data-d="${di}" data-i="${ii}" data-fk="title-${k}"></label>
+        <label class="km-field"><span>Заметка</span><input value="${esc(it.note || '')}" placeholder="наклон, сиденье, хват…" data-edit="note" data-d="${di}" data-i="${ii}" data-fk="note-${k}"></label>
+      </div>
+      <div class="km-ex__actions">
+        ${btn('Как выполнять', {size: 'sm', ic: 'play', attrs: `data-act="detail" data-d="${di}" data-i="${ii}" data-fk="detail-${k}"`})}
+        ${btn('Убрать из тренировки', {v: 'danger', size: 'sm', ic: 'trash', attrs: `data-act="remove" data-d="${di}" data-i="${ii}"`})}
+      </div></div>`;
+  }
+  return h + '</article>';
+}
+function stepper(key, value, label, isReps){
+  const min = isReps ? 1 : 0, shown = kg(value);
+  return `<div class="km-stepper km-stepper--sm" role="group" aria-label="${label}">
+    <button type="button" class="km-stepper__btn" aria-label="Меньше" data-act="step" data-k="${key}" data-dir="-1" data-fk="${key}-m"${value <= min ? ' disabled' : ''}>${icon('minus', 18)}</button>
+    <label class="km-stepper__field"><input class="km-stepper__input" inputmode="${isReps ? 'numeric' : 'decimal'}" value="${shown}" aria-label="${label}" data-num="${key}" data-fk="${key}-in" style="width:${Math.max(2, shown.length) + 0.6}ch"></label>
+    <button type="button" class="km-stepper__btn" aria-label="Больше" data-act="step" data-k="${key}" data-dir="1" data-fk="${key}-p">${icon('plus', 18)}</button></div>`;
+}
+/* ---------- дневник: неделя ---------- */
+function logWeek(){
+  const ws = weekSessions(wk).filter(x => sesStats(x).n), isNow = wk === weekOf(today());
+  const had = new Set(ws.map(x => x.day).filter(d => d != null));
+  const todo = P.days.map((d, di) => di).filter(di => P.days[di].items.length && !had.has(di));
+  let h = '';
+  if (!L.sessions.length) h += `<div class="km-panel" style="padding:12px 16px">${hint('Программа — шаблон. Сделал подход — открой тренировку и нажми «Добавить подход» у упражнения: вес и повторы подставятся из прошлого раза, поправь, если нужно.')}</div>`;
+  h += ws.map(sesCard).join('');
+  if (!P.days.some(d => d.items.length))
+    h += `<div class="km-empty"><span class="km-empty__icon" aria-hidden="true">${icon('calendar', 24)}</span>
+      <div class="km-empty__title">Программа пока пустая</div>
+      <p class="km-empty__text">Добавь упражнения в «Программу» — отсюда их можно будет записывать каждую неделю.</p>
+      ${btn('Открыть программу', {v: 'primary', ic: 'list', attrs: 'data-act="mode" data-v="plan"'})}</div>`;
+  else todo.forEach((di, k) => { h += todoCard(di, k === 0 && isNow); });
+  const again = P.days.map((d, di) => di).filter(di => P.days[di].items.length && had.has(di));
+  const free = btn(again.length ? 'Вне программы' : 'Тренировка вне программы',
+    {v: 'ghost', size: again.length ? 'sm' : 'md', ic: 'plus', block: !again.length, attrs: 'data-act="start" data-d="free" data-fk="start-free"'});
+  if (!again.length) return h + free;
+  return h + `<div class="km-newses"><div class="km-newses__label">Записать ещё раз за эту неделю</div><div class="km-row" style="gap:8px">` +
+    again.map(di => btn(P.days[di].name, {size: 'sm', ic: 'pencil', attrs: `data-act="start" data-d="${di}" data-fk="again-${di}"`})).join('') + free + '</div></div>';
+}
+const sesNum = x => x.day != null ? x.day + 1 : icon('dumbbell', 22);
+function sesCard(x){
+  const st = sesStats(x);
+  const rows = x.items.filter(it => it.sets.length).map(it => {
+    const ex = BY_ID[it.id]; if (!ex) return '';
+    const right = nSets(it.sets.length).replace(/подход\S*/, 'подх.') + ' · ' + (isBW(ex)
+      ? Math.max(...it.sets.map(y => y.reps)) + ' повт.' : 'до ' + kg(Math.max(...it.sets.map(y => y.kg))) + ' кг');
+    return `<div class="km-weekrow"><img class="km-thumb km-thumb--xs" src="${img(ex)}" alt="" loading="lazy"><span>${esc(titleOf(it, ex))}</span><span>${right}</span></div>`;
+  }).join('');
+  return `<section class="km-panel km-sescard">
+    <div class="km-sescard__head"><span class="km-sescard__n" aria-hidden="true">${sesNum(x)}</span>
+      <div class="km-sescard__main"><h3 class="km-sescard__title">${esc(x.name)}</h3>
+        <div class="km-sescard__meta">${fDay(x.date)} · ${nSets(st.n)}${st.ton ? ' · поднято ' + fton(st.ton) + ' кг' : ''}</div></div>
+      <span class="km-chip km-chip--accent">${icon('check', 14, '', 2.2)}Записана</span></div>
+    <div class="km-sescard__rows">${rows}</div>
+    <div class="km-sescard__actions">${btn('Открыть запись', {size: 'sm', ic: 'pencil', attrs: `data-act="ses" data-id="${x.id}" data-fk="ses-${x.id}"`})}</div></section>`;
+}
+function todoCard(di, main){
+  const d = P.days[di], isNow = wk === weekOf(today());
+  return `<section class="km-panel km-sescard km-sescard--todo">
+    <div class="km-sescard__head"><span class="km-sescard__n" aria-hidden="true">${di + 1}</span>
+      <div class="km-sescard__main"><h3 class="km-sescard__title">${esc(d.name)}</h3>
+        <div class="km-sescard__meta">${isNow ? 'На этой неделе ещё не записана' : 'Не записана'} · в программе ${nEx(d.items.length)}</div></div></div>
+    <div class="km-sescard__actions">${btn('Записать', {v: main ? 'primary' : 'secondary', ic: 'pencil', attrs: `data-act="start" data-d="${di}" data-fk="start-${di}"`})}</div></section>`;
+}
+
+/* ---------- дневник: запись ---------- */
+function sesEditor(x){
+  const st = sesStats(x), rows = sesRows(x);
+  let h = `<section class="km-panel km-seshead">
+    <div class="km-seshead__top"><span class="km-sescard__n" aria-hidden="true">${sesNum(x)}</span>
+      <div class="km-sescard__main"><h2 class="km-seshead__title">${esc(x.name)}</h2>
+        <div class="km-seshead__meta">${st.n ? nSets(st.n) + ' записано' + (st.ton ? ' · поднято ' + fton(st.ton) + ' кг' : '') : 'Пока ничего не записано'}</div></div></div>
+    <div class="km-seshead__row"><label class="km-date"><span>Дата</span><input type="date" value="${x.date}" max="${today()}" data-sesdate="1" data-fk="sesdate"></label></div>
+    ${st.n ? '' : hint('Сделал подход — нажми «Добавить подход» у упражнения. Вес и повторы подставятся из прошлого раза — поправь, если было иначе.')}
+  </section>`;
+  if (!rows.length)
+    h += `<div class="km-empty"><span class="km-empty__icon" aria-hidden="true">${icon('dumbbell', 24)}</span>
+      <div class="km-empty__title">Пока пусто</div><p class="km-empty__text">Добавь упражнения, которые делаешь сегодня.</p></div>`;
+  rows.forEach(r => { h += logItem(x, r); });
+  h += btn('Добавить упражнение', {size: 'lg', ic: 'plus', block: true, attrs: 'data-act="pick" data-d="x" data-fk="pick-x"'});
+  return h + `<div class="km-row" style="justify-content:space-between">${st.n ? btn('Удалить запись', {v: 'danger', size: 'sm', ic: 'trash', attrs: 'data-act="delses"'}) : '<span></span>'}${btn('Готово', {v: 'primary', ic: 'check', attrs: 'data-act="toweek" data-fk="done-edit"'})}</div>`;
+}
+function logItem(x, r){
+  const ex = BY_ID[r.id];
+  if (!ex) return '';
+  const it = r.i >= 0 ? x.items[r.i] : null, sets = it ? it.sets : [], bw = isBW(ex);
+  const title = titleOf(r.tpl || it, ex), note = (r.tpl && r.tpl.note) || (it && it.note);
+  const n = sets.length, prev = prevOf(r.id, x), nx = nextSet(x, r.id), k = r.id;
+  const ref = prev ? `Прошлый раз, ${fShort(prev.s.date)}: <b>${setsText(prev.sets, bw)}</b>` : 'Первая запись этого упражнения';
+  let rowsH = '';
+  if (n){
+    rowsH = `<div class="km-sets" role="group" aria-label="Записанные подходы">
+      <div class="km-sets__head">№</div><div class="km-sets__head">${bw ? 'Вес' : 'Вес, кг'}</div><div></div><div class="km-sets__head">Повторы</div><div></div>`;
+    sets.forEach((y, si) => {
+      const key = `x-${r.i}-${si}`;
+      rowsH += `<div class="km-sets__n">${si + 1}</div>` +
+        (bw ? `<div class="km-sets__bw">свой вес</div>` : stepper(`${key}-kg`, y.kg, 'Вес, подход ' + (si + 1), false)) +
+        `<div class="km-sets__x" aria-hidden="true">×</div>` +
+        stepper(`${key}-reps`, y.reps, 'Повторы, подход ' + (si + 1), true) +
+        btn('', {v: 'ghost', size: 'sm', ic: 'trash', attrs: `aria-label="Удалить подход ${si + 1}" data-act="xrm" data-i="${r.i}" data-s="${si}" data-fk="xrm-${k}-${si}"`});
+    });
+    rowsH += '</div>';
+  }
+  const addHint = `<span class="km-settable__hint">${bw ? nx.reps + ' повт.' : kg(nx.kg) + ' кг × ' + nx.reps}</span>`;
+  return `<article class="km-ex km-ex--log">
+    <div class="km-ex__top">
+      <button type="button" class="km-playthumb" aria-label="Как выполнять: ${esc(title)}" data-act="xdetail" data-id="${r.id}" data-fk="xdetail-${k}"><img class="km-thumb" src="${img(ex)}" alt=""><span class="km-playthumb__badge" aria-hidden="true">${icon('play', 12, '', 2)}</span></button>
+      <span class="km-ex__main"><span class="km-ex__title">${esc(title)}</span><span class="km-ex__meta">${esc(metaOf(ex))}</span>${note ? `<span class="km-ex__note">${esc(note)}</span>` : ''}</span>
+      <span class="km-chip km-ex__count${n ? ' km-chip--accent' : ''}">${n} подх.</span>
+    </div>
+    <div class="km-prev">${ref}</div>
+    ${rowsH}
+    ${btn('Добавить подход' + addHint, {ic: 'plus', block: true, attrs: `data-act="xadd" data-id="${r.id}" data-fk="xadd-${k}"`})}
+    ${r.tpl ? '' : `<div class="km-ex__foot"><span></span>${btn('Убрать из записи', {v: 'danger', size: 'sm', ic: 'trash', attrs: `data-act="xremove" data-i="${r.i}"`})}</div>`}
+  </article>`;
+}
+
+/* ---------- легенда ---------- */
+function legend(mode){
+  const sc = SCALES[mode], norm = !!sc.norm;
+  const rows = norm ? '16px 6px 10px 16px' : '10px 16px', sw = norm ? 3 : 1, tk = norm ? 4 : 2;
+  let scale = '';
+  if (norm) scale += `<span class="km-legend__normlabel" style="grid-column:3 / 5;grid-row:1">норма</span><span class="km-legend__normbracket" style="grid-column:3 / 5;grid-row:2"></span>`;
+  for (let i = 1; i <= 5; i++) scale += `<i class="km-legend__sw km-sw-${i}" style="grid-column:${i};grid-row:${sw}"></i>`;
+  sc.ticks.forEach((t, j) => { scale += `<span class="km-legend__tick" style="grid-column:${j + 2};grid-row:${tk}">${t}</span>`; });
+  return `<div class="km-legend"><div class="km-legend__cap">${sc.caption}</div><div class="km-legend__row">
+    <div class="km-legend__zero" style="grid-template-rows:${rows}"><i class="km-legend__sw km-sw-0" style="grid-row:${sw}"></i><span style="grid-row:${tk}">0</span></div>
+    <div class="km-legend__scale" style="grid-template-rows:${rows}">${scale}</div></div></div>`;
+}
+
+/* ---------- правая колонка ---------- */
+/** Программа: в скольких упражнениях мышца основная и во скольких вспомогательная — «2 осн. · 1 всп.» */
+function rolesText(g, src){
+  let p = 0, s = 0;
+  for (const t of src) for (const it of t.items){ const ex = BY_ID[it.id], r = ex && rolesOf(ex)[g]; if (r === 'primary') p++; else if (r) s++; }
+  return [p && p + ' осн.', s && s + ' всп.'].filter(Boolean).join(' · ');
+}
+function loadRow(g, v, mode, active, src){
+  const sc = SCALES[mode], max = Math.max(sc.max, Math.ceil(v)), rated = mode === 'week', plan = mode === 'plan';
+  const st = plan ? null : rated ? status(g, v) : dayStatus(g, v), pct = x => Math.max(0, Math.min(100, x / max * 100)) + '%';
+  return `<button type="button" class="km-load km-load--btn${v ? '' : ' km-load--zero'}${active ? ' km-load--active' : ''}" aria-pressed="${!!active}" data-act="muscle" data-m="${g}" data-fk="m-${g}">
+    <span class="km-load__top"><span class="km-load__name">${RU[g]}</span><span class="km-load__val">${plan ? `<small>${rolesText(g, src)}</small>` : `${v ? fsets(v) : '0'}<small> подх.</small>`}</span>
+      ${st ? statusTag(st) : (rated && UNRATED.has(g) && v ? '<span class="km-load__unrated">без оценки</span>' : '')}</span>
+    <span class="km-load__track" aria-hidden="true">
+      ${rated ? `<span class="km-load__zone" style="left:${pct(sc.norm[0])};width:${(sc.norm[1] - sc.norm[0]) / max * 100}%"></span>` : ''}
+      <span class="km-load__fill km-sw-${level(v, mode)}" style="width:${pct(v)}"></span>
+      ${rated ? `<span class="km-load__tick" style="left:${pct(sc.norm[0])}"></span><span class="km-load__tick" style="left:${pct(sc.norm[1])}"></span>` : ''}
+    </span></button>`;
+}
+function loadPanel(vals, c, hl){
+  const mode = c.mode, has = g => (vals[g] || 0) > 0;
+  const on = GROUPS.filter(has).sort((a, b) => vals[b] - vals[a]);
+  const zero = GROUPS.filter(g => !has(g));
+  const cardio = vals.cardio || 0;
+  const sub = c.log ? (mode === 'week' ? 'сделано за неделю' : 'сделано за тренировку') : 'какие мышцы работают в программе';
+  return `<header class="km-panel__head"><div class="km-panel__titles"><h2 class="km-panel__title">Нагрузка на мышцы</h2>
+      <div class="km-panel__sub">${sub}</div></div>
+      <div class="km-panel__actions">${btn('Откуда норма', {v: 'ghost', size: 'sm', ic: 'info', attrs: 'data-act="norm" data-fk="norm"'})}</div></header>
+    <div class="km-panel__body"><div class="km-stack" style="gap:12px">
+      ${hint(c.log ? 'Считаются записанные подходы: основная мышца — 1, вспомогательная — ½.'
+        : 'Осн. — во скольких упражнениях мышца основная, всп. — во скольких помогает. Подходы и норму считает дневник.')}
+      ${mode === 'week' ? hint('Норма — 10–20 рабочих подходов на мышцу в неделю: до отказа или за 1–3 повтора до него.', 'check') : ''}
+      ${on.length ? `<div class="km-loadlist">${on.map(g => loadRow(g, vals[g] || 0, mode, hl && hl.has(g), c.src)).join('')}</div>`
+        : `<p class="km-muted">${c.log ? 'Пока ничего не записано.' : 'Пока ни одна мышца не нагружена.'}</p>`}
+      ${zero.length ? `<p class="km-muted"><b>Не нагружаются:</b> ${zero.map(g => RU[g]).join(', ')}.</p>` : ''}
+      ${cardio && c.log ? `<p class="km-muted"><b>Кардио:</b> ${fsets(cardio)} ${setsWord(cardio)}.</p>` : ''}
+      ${mode === 'week' ? '' : mode === 'plan' ? hint('Сколько подходов получила каждая мышца за неделю и в норме ли это — в «Дневнике».', 'calendar')
+        : hint('Норма считается на неделю — смотри обзор недели. За одну тренировку отмечаем только перебор: больше ~11 подходов на мышцу дают уже незаметную прибавку.', 'chevron-right')}
+    </div></div>`;
+}
+
+/* ---------- подсказка над мышцей ---------- */
+const tip = $('#tip');
+function showTip(m, x, y){
+  const c = ctx(), plan = c.mode === 'plan', week = c.mode === 'week', v = score(c.src)[m] || 0;
+  const rows = breakdown(m, c.src).slice(0, plan ? 8 : 5), many = plan && view === 'week';
+  tip.innerHTML = `<div class="km-tip__title">${RU[m]}</div>
+    ${plan ? '' : `<div class="km-tip__big"><b>${v ? fsets(v) : '0'}</b><span>${setsWord(v)} ${week ? 'за неделю' : 'за тренировку'}</span></div>
+    ${statusTag(week ? status(m, v) : dayStatus(m, v))}`}
+    ${v ? '' : '<div class="km-tip__none">Эта мышца сейчас не нагружается.</div>'}
+    ${rows.length ? '<ul class="km-tip__list">' + rows.map(r => `<li><span class="km-tip__name">${esc(r.name)}</span>${week || many ? `<span class="km-tip__day">${r.tag}</span>` : ''}<b>${plan ? (r.role === 'primary' ? 'осн.' : 'всп.') : fsets(r.v)}</b></li>`).join('') + '</ul>' : ''}`;
+  tip.hidden = false;
+  const r = tip.getBoundingClientRect();
+  tip.style.left = Math.min(x + 16, innerWidth - r.width - 8) + 'px';
+  tip.style.top = Math.max(8, Math.min(y + 16, innerHeight - r.height - 8)) + 'px';
+}
+const hideTip = () => { tip.hidden = true; };
+bodyHost.addEventListener('mousemove', e => { const m = e.target.dataset && e.target.dataset.m; m ? showTip(m, e.clientX, e.clientY) : hideTip(); });
+bodyHost.addEventListener('mouseleave', hideTip);
+bodyHost.addEventListener('click', e => { const m = e.target.dataset && e.target.dataset.m; if (m){ hiM = hiM === m ? null : m; if (mode === 'plan') open = null; hideTip(); render(); if (mode === 'plan') showScope(); } });
+/** На узком экране список под картой — после выбора мышцы прокручиваем к нему, если его не видно */
+function showScope(){
+  const el = $('#list'), r = el.getBoundingClientRect();
+  if (hiM && (r.top > innerHeight - 80 || r.bottom < 80)) el.scrollIntoView({block: 'start', behavior: 'smooth'});
+}
+
+/* ============================================================
+   8. Изменение подходов
+   ============================================================ */
+function setRef(key){
+  const [, i, s, f] = key.split('-');            // 'x-упражнение-подход-поле' — подходы есть только в записи дневника
+  const it = curSes().items[+i];
+  return {it, set: it.sets[+s], f, ex: BY_ID[it.id]};
+}
+const clampF = (f, v) => f === 'kg' ? Math.min(500, Math.max(0, Math.round(v * 100) / 100)) : Math.min(100, Math.max(1, Math.round(v)));
+function step(key, dir){
+  const {set, f, ex} = setRef(key), st = f === 'kg' ? stepOf(ex) : 1, q = set[f] / st;
+  set[f] = clampF(f, dir > 0 ? (Math.floor(q + 1e-9) + 1) * st : (Math.ceil(q - 1e-9) - 1) * st);
+}
+function commitNum(key, raw){
+  const v = parseFloat(String(raw).replace(',', '.'));
+  if (!isNaN(v)){ const {set, f} = setRef(key); set[f] = clampF(f, v); }
+}
+
+/* ============================================================
+   9. Окно выбора упражнения
+   ============================================================ */
+const RU_ALIAS = {
+  'жим':'press','тяга':'row pull deadlift','присед':'squat','приседания':'squat',
+  'разводка':'fly','разведение':'fly raise','подъем':'raise curl','подъём':'raise curl',
+  'сгибание':'curl','разгибание':'extension pushdown','выпад':'lunge','выпады':'lunge',
+  'подтягивание':'pull-up','подтягивания':'pull-up','отжимание':'push-up','отжимания':'push-up',
+  'планка':'plank','скручивание':'crunch','скручивания':'crunch','становая':'deadlift',
+  'гантел':'dumbbell','штанг':'barbell','блок':'cable','трос':'cable','турник':'pull-up',
+  'гиря':'kettlebell','гири':'kettlebell','резина':'band','лента':'band','тренажер':'machine lever',
+  'тренажёр':'machine lever','скамья':'bench','наклон':'incline bent','махи':'raise swing',
+  'шраги':'shrug','голень':'calf','икры':'calf','пресс':'crunch sit-up','грудь':'bench press fly',
+  'спина':'row pulldown','плечи':'press raise','бицепс':'curl','трицепс':'extension pushdown',
+  'ноги':'squat lunge leg','ягодицы':'hip thrust glute','брусья':'dips',
+};
+const LIMIT = 100;
+let pick = null, q = '', fPart = '', fEq = '', fMus = '';   // fMus — только упражнения на эту мышцу   // pick — индекс тренировки программы или 'x' (открытая запись)
+const pickItems = () => pick === 'x' ? curSes().items : P.days[pick].items;
+const pickName = () => pick === 'x' ? curSes().name : P.days[pick].name;
+
+function search(){
+  const words = q.toLowerCase().trim().split(/\s+/).filter(Boolean);
+  // каждое слово -> группа синонимов; слово найдено, если совпал ЛЮБОЙ синоним группы
+  const groups = words.map(t => {
+    for (const ru in RU_ALIAS) if (t.startsWith(ru.slice(0, Math.max(4, ru.length - 2)))) return RU_ALIAS[ru].split(' ');
+    return [t];
+  });
+  const hits = EX.filter(e => {
+    if (fMus && !contrib(e)[fMus]) return false;
+    if (fPart && e.b !== fPart) return false;
+    if (fEq && e.e !== fEq) return false;
+    const hay = (e.n + ' ' + e.t + ' ' + e.e).toLowerCase();
+    return groups.every(g => g.some(t => hay.includes(t)));
+  });
+  // на выбранную мышцу — сначала упражнения, где она основная, и чем больше её доля, тем выше
+  return fMus ? hits.map((e, k) => ({e, k, w: (primaryOf(e)[fMus] ? 10 : 0) + contrib(e)[fMus]})).sort((a, b) => b.w - a.w || a.k - b.k).map(x => x.e) : hits;
+}
+let EQS = null;   // инвентарь, который есть в датасете, по алфавиту
+function openPicker(di, m){
+  pick = di; q = ''; fPart = ''; fEq = ''; fMus = m || '';
+  showPicker();
+}
+/** Окно поиска. Запрос и фильтры сохраняются — сюда возвращаемся из просмотра упражнения. */
+function showPicker(){
+  hideTip();
+  if (!EQS) EQS = Object.keys(EQUIPMENT).filter(k => EX.some(e => e.e === k)).sort((a, b) => EQUIPMENT[a].localeCompare(EQUIPMENT[b], 'ru'));
+  $('#modal').innerHTML = `<div class="km-scrim"><div class="km-picker" role="dialog" aria-modal="true" aria-labelledby="pkTitle">
+    <div class="km-picker__head">
+      <div class="km-picker__titlebar"><div class="km-picker__titles"><h2 class="km-picker__title" id="pkTitle">Добавить упражнение</h2>
+        <div class="km-picker__sub">в «${esc(pickName())}» · нажми на картинку, чтобы посмотреть, как выполнять</div></div>${btn('', {v: 'ghost', ic: 'close', attrs: 'aria-label="Закрыть" data-act="close"'})}</div>
+      <div class="km-search">${icon('search', 20, 'km-search__icon')}<input class="km-search__input" type="search" id="q" value="${esc(q)}" placeholder="Жим, тяга, присед, squat…" aria-label="Поиск упражнения" autocomplete="off"></div>
+      <div class="km-picker__filters" id="pkFilters"></div>
+    </div>
+    <div class="km-picker__list" id="res"></div>
+    <div class="km-picker__foot" id="mf"></div></div></div>`;
+  document.body.style.overflow = 'hidden';
+  renderFilters(); renderResults();
+  $('#q').focus();
+}
+function renderFilters(){
+  $('#pkFilters').innerHTML = (fMus ? `<button type="button" class="km-chip km-chip--toggle" aria-pressed="true" data-act="fmus" data-fk="fmus" aria-label="Убрать фильтр: ${RU[fMus]}">На мышцу: ${RU[fMus]}${icon('close', 14)}</button>` : '') + [['', 'Все']].concat(PARTS.map(p => [p, BODY_PART[p]])).map(([id, l]) =>
+      `<button type="button" class="km-chip km-chip--toggle" aria-pressed="${fPart === id}" data-act="part" data-p="${id}" data-fk="part-${id || 'all'}">${l}</button>`).join('') +
+    `<span class="km-selectwrap"><select class="km-select" id="fEq" aria-label="Инвентарь"><option value="">Любой инвентарь</option>` +
+      EQS.map(k => `<option value="${esc(k)}"${fEq === k ? ' selected' : ''}>${EQUIPMENT[k]}</option>`).join('') + `</select>${icon('chevron-down', 16)}</span>`;
+}
+const customTitles = () => { const t = {}; P.days.forEach(d => d.items.forEach(it => { if (it.title) t[it.id] = it.title; })); return t; };
+function renderResults(){
+  if (!$('#res')) return;
+  const hits = search(), inDay = new Set(pick === 'x' ? sesRows(curSes()).map(r => r.id) : pickItems().map(it => it.id)), titles = customTitles();
+  $('#res').innerHTML = hits.slice(0, LIMIT).map(e => {
+    const added = inDay.has(e.id), name = titles[e.id] || cap(e.n);
+    return `<div class="km-result">
+      <button type="button" class="km-playthumb" aria-label="Как выполнять: ${esc(name)}" data-act="preview" data-id="${e.id}" data-fk="pv-${e.id}"><img class="km-thumb" src="${img(e)}" alt="" loading="lazy"><span class="km-playthumb__badge" aria-hidden="true">${icon('play', 12, '', 2)}</span></button>
+      <div class="km-result__main"><div class="km-result__name">${esc(name)}</div><div class="km-result__meta">${esc(metaOf(e))}${fMus && !primaryOf(e)[fMus] ? ' · ' + RU[fMus].toLowerCase() + ' помогает' : ''}${titles[e.id] ? ' · ' + esc(e.n) : ''}</div></div>
+      ${btn(added ? 'Добавлено' : 'Добавить', {v: added ? 'ghost' : 'secondary', size: 'sm', ic: added ? 'check' : 'plus', disabled: added, attrs: `data-act="add" data-id="${e.id}" data-fk="add-${e.id}"`})}</div>`;
+  }).join('') || '<div class="km-picker__none">Ничего не нашлось. Попробуй другое слово или по-английски: press, row, curl.</div>';
+  $('#mf').textContent = `Найдено ${hits.length} из ${EX.length}` + (hits.length > LIMIT ? ` · показаны первые ${LIMIT}, уточни поиск` : '');
+}
+function addExercise(id){
+  const items = pickItems();
+  if (pick === 'x'){                 // в запись — без подходов: их добавляют по мере выполнения
+    const title = customTitles()[id];
+    if (!items.some(y => y.id === id)) items.push({id, ...(title ? {title} : {}), sets: []});
+  } else {
+    items.push({id});
+    view = pick; open = {d: pick, i: items.length - 1};
+  }
+  hiM = null;
+  render();
+  if ($('#res')){ renderResults(); $('#q').focus(); }
+  else showPicker();                 // добавили из просмотра — возвращаемся к поиску
+}
+
+/* ---------- лист «Как выполнять»: анимация, шаги, мышцы ---------- */
+/** it — упражнение из программы или записи; без него — просмотр из поиска */
+function openSheet(id, it){
+  const ex = BY_ID[id], fromPicker = !it;
+  const c = contrib(ex), roles = rolesOf(ex), main = mainMuscle(ex);
+  const muscles = Object.keys(c).sort((a, b) => (roles[a] === 'primary' ? 0 : 1) - (roles[b] === 'primary' ? 0 : 1) || c[b] - c[a]);
+  const chips = [main && [RU[main], 'accent'], [EQUIPMENT[ex.e] || ex.e, 'neutral'], [BODY_PART[ex.b] || ex.b, 'neutral']].filter(Boolean);
+  const steps = stepsOf(ex), title = it ? titleOf(it, ex) : (customTitles()[id] || cap(ex.n));
+  const added = fromPicker && (pick === 'x' ? sesRows(curSes()).some(r => r.id === id) : pickItems().some(x => x.id === id)), hist = historyOf(id);
+  hideTip();
+  $('#modal').innerHTML = `<div class="km-scrim"><div class="km-picker km-sheet" role="dialog" aria-modal="true" aria-label="Как выполнять">
+    <div class="km-sheet__bar">${fromPicker ? btn('К поиску', {v: 'ghost', size: 'sm', ic: 'chevron-left', attrs: 'data-act="back" data-fk="sheet-back"'}) : '<span></span>'}
+      ${btn('', {v: 'ghost', ic: 'close', attrs: 'aria-label="Закрыть" data-act="close" data-fk="sheet-close"'})}</div>
+    <div class="km-sheet__body"><div class="km-detail">
+      <div class="km-detail__top">
+        <figure class="km-anim"><img id="exImg" src="${img(ex)}" alt="Как выполнять: ${esc(title)}" width="180" height="180"><figcaption class="km-anim__bar" id="animBar"></figcaption></figure>
+        <div class="km-detail__head"><h3 class="km-detail__title">${esc(title)}</h3>
+          <div class="km-detail__orig">${esc(ex.n)}</div>
+          <div class="km-detail__chips">${chips.map(([l, t]) => `<span class="km-chip km-chip--${t}">${esc(l)}</span>`).join('')}</div>
+          ${fromPicker ? `<div class="km-sheet__add">${btn(added ? 'Уже в тренировке' : 'Добавить в «' + esc(pickName()) + '»', {v: added ? 'ghost' : 'primary', size: 'sm', ic: added ? 'check' : 'plus', disabled: added, attrs: `data-act="add" data-id="${id}"`})}</div>` : ''}
+        </div>
+      </div>
+      ${steps.length ? `<section><h4 class="km-section-title">Как выполнять</h4><ol class="km-steps">${steps.map(s => `<li>${esc(s)}</li>`).join('')}</ol></section>` : ''}
+      <section><h4 class="km-section-title">Какие мышцы работают <span>· за один подход</span></h4>
+        <div class="km-detail__muscles">${muscles.map(g => exLoadRow(g, c[g], roles[g], 1)).join('')}</div>
+        ${hint('Основная мышца получает целый подход, вспомогательная — половину.')}</section>
+      ${hist.length ? `<section><h4 class="km-section-title">Твои записи <span>· ${hist.length === 1 ? 'последняя' : 'последние ' + hist.length}</span></h4>
+        <ul class="km-history">${hist.map(r => `<li><span class="km-history__date">${fShort(r.s.date)}</span><span class="km-prev"><b>${setsText(r.sets, isBW(ex))}</b></span></li>`).join('')}</ul></section>` : ''}
+    </div></div></div></div>`;
+  document.body.style.overflow = 'hidden';
+  $(fromPicker ? '[data-fk="sheet-back"]' : '[data-fk="sheet-close"]').focus();
+  playAnim(id);
+}
+/** Анимация (GIF) грузится из интернета; пока грузится — стоит кадр */
+function playAnim(id){
+  const ex = BY_ID[id], im = $('#exImg'), bar = $('#animBar');
+  if (!im) return;
+  if (!LOCAL_ASSETS){ bar.textContent = 'Техника описана ниже.'; return; }
+  bar.innerHTML = `<span class="km-anim__status">${icon('play', 14)}Загружаю анимацию…</span>`;
+  const g = new Image();
+  g.onload = () => {
+    if ($('#exImg') !== im) return;          // окно уже закрыли или открыли другое
+    im.src = g.src;
+    bar.innerHTML = btn('Остановить', {v: 'ghost', size: 'sm', ic: 'pause', attrs: `data-act="animstop" data-id="${id}" data-fk="anim"`});
+  };
+  g.onerror = () => {
+    if ($('#exImg') !== im) return;
+    bar.innerHTML = `<span class="km-anim__status km-anim__status--err">Анимация не загрузилась — нужен интернет.</span>` +
+      btn('Ещё раз', {v: 'ghost', size: 'sm', ic: 'reset', attrs: `data-act="animplay" data-id="${id}" data-fk="anim"`});
+  };
+  g.src = gif(ex);
+}
+function stopAnim(id){
+  $('#exImg').src = img(BY_ID[id]);
+  $('#animBar').innerHTML = btn('Показать анимацию', {size: 'sm', ic: 'play', attrs: `data-act="animplay" data-id="${id}" data-fk="anim"`});
+}
+function exLoadRow(g, v, role, n){
+  return `<div class="km-load"><span class="km-load__top"><span class="km-load__name">${RU[g]}<span class="km-load__role"> · ${role === 'primary' ? 'основная' : 'вспомогательная'}</span></span>
+    <span class="km-load__val">${fsets(v)}<small> подх.</small></span></span>
+    <span class="km-load__track" aria-hidden="true"><span class="km-load__fill km-sw-${role === 'primary' ? 4 : 2}" style="width:${Math.min(100, v / n * 100)}%"></span></span></div>`;
+}
+/* ---------- дневник: действия ---------- */
+function openSes(id){
+  if (cur !== id) leaveSes();
+  const x = sesById(id); if (!x) return render();
+  cur = id; mode = 'log'; wk = weekOf(x.date); hiM = null;
+  render(); toTop('[data-fk="toweek"]');
+}
+function toTop(sel){
+  const el = $('#list'); if (el.getBoundingClientRect().top < 0) el.scrollIntoView({block: 'start'});
+  const f = sel && $(sel); if (f) f.focus({preventScroll: true});
+}
+/** Новая запись — пустая: подходы добавляются по одному, когда сделаны */
+function newSession(di){
+  leaveSes();
+  const t = today(), d = di != null ? P.days[di] : null;
+  const x = {id: 's' + Date.now().toString(36), date: wk === weekOf(t) ? t : wk, day: d ? di : null, name: d ? d.name : 'Своя тренировка', started: Date.now(), items: []};
+  L.sessions.push(x);
+  openSes(x.id);
+  if (!d) openPicker('x');
+}
+/** Записать подход упражнения id в открытую запись */
+function addLogSet(id){
+  const x = curSes(), r = sesRows(x).find(z => z.id === id); if (!r) return;
+  const set = nextSet(x, id);
+  let it = r.i >= 0 ? x.items[r.i] : null;
+  if (!it){
+    const title = (r.tpl && r.tpl.title) || customTitles()[id], note = r.tpl && r.tpl.note;
+    it = {id, ...(title ? {title} : {}), ...(note ? {note} : {}), sets: []};
+    x.items.push(it);
+  }
+  it.sets.push(set);
+}
+
+/* ---------- окно «Откуда норма» ---------- */
+const NORM_ROWS = [
+  ['low', 'меньше 4', 'Меньше минимальной дозы: рост может быть незаметен.'],
+  ['under', '4–9½', 'Мышца растёт, и каждый подход здесь самый «выгодный», но до рекомендуемых ~10 не хватает.'],
+  ['ok', '10–20', 'Рекомендуемый диапазон: ~10 — минимум для хорошего роста, 12–20 — оптимум по обзору исследований.'],
+  ['high', '20½–29½', 'Рост продолжается, но медленнее: для следующей заметной прибавки нужно ещё ~11 подходов. Уместно для отстающих мышц.'],
+  ['vhigh', '30 и больше', 'Исследований мало, прибавка за подход минимальна. Следи за восстановлением.'],
+];
+const NORM_SRC = [
+  ['Pelland J. C. и соавт. The Resistance Training Dose Response: Meta-Regressions… Sports Medicine, 2026 — 67 исследований, 2058 человек', 'https://doi.org/10.1007/s40279-025-02344-w'],
+  ['Remmert J. и соавт. Is There Too Much of a Good Thing? Meta-Regressions of the Effect of Per-Session Volume… 2025', 'https://sportrxiv.org/index.php/server/preprint/view/537'],
+  ['Schoenfeld B. J. и соавт. Resistance Training Recommendations to Maximize Muscle Hypertrophy: Position Stand of the IUSCA, 2021', 'https://doi.org/10.47206/ijsc.v1i1.81'],
+  ['Baz-Valle E. и соавт. A Systematic Review of the Effects of Different Resistance Training Volumes on Muscle Hypertrophy. J Hum Kinet, 2022', 'https://doi.org/10.2478/hukin-2022-0017'],
+  ['Schoenfeld B. J., Ogborn D., Krieger J. W. Dose-response relationship between weekly resistance training volume and increases in muscle mass. J Sports Sci, 2017', 'https://doi.org/10.1080/02640414.2016.1210197'],
+];
+function openNorm(){
+  hideTip();
+  $('#modal').innerHTML = `<div class="km-scrim"><div class="km-picker km-sheet" role="dialog" aria-modal="true" aria-labelledby="normTitle">
+    <div class="km-sheet__bar"><span></span>${btn('', {v: 'ghost', ic: 'close', attrs: 'aria-label="Закрыть" data-act="close" data-fk="norm-close"'})}</div>
+    <div class="km-sheet__body"><div class="km-guide">
+      <h3 class="km-detail__title" id="normTitle">Откуда норма</h3>
+      <p class="km-guide__lead">Норма — сколько <b>рабочих подходов</b> в неделю получает мышца, чтобы расти. Рабочий — до отказа или за 1–3 повтора до него; разминка не считается.</p>
+      <section><h4 class="km-section-title">Как считаем подходы</h4>
+        <p class="km-guide__text">Основная мышца упражнения получает 1 подход, вспомогательная — ½. Так считали в самом большом метаанализе на эту тему: такой счёт предсказал рост точнее, чем «все мышцы по целому подходу» или «только основная».</p></section>
+      <section><h4 class="km-section-title">Подходов на мышцу в неделю</h4>
+        <ul class="km-normlist">${NORM_ROWS.map(([st, range, text]) => `<li>${statusTag(st)}<span class="km-normlist__range">${range}</span><span class="km-normlist__text">${text}</span></li>`).join('')}</ul></section>
+      <section><h4 class="km-section-title">За одну тренировку</h4>
+        <p class="km-guide__text">По имеющимся данным, примерно после 11 подходов на одну мышцу за тренировку дополнительные уже не дают заметной прибавки — лучше перенести их на другой день. Такие мышцы в тренировке отмечены ${statusTag('cap')}.</p></section>
+      <section><h4 class="km-section-title">Оговорки</h4>
+        <p class="km-guide__text">Это средние по исследованиям: в основном молодые взрослые (около 25 лет), программы по ~10 недель. Реакция у всех своя. Объём лучше поднимать постепенно — примерно на 20% за цикл в несколько недель. Для силы нужно меньше: после ~5 подходов в неделю на упражнение сила прибавляет уже едва заметно. Предплечья, косые, приводящие и шея не оцениваются — их качают косвенно.</p></section>
+      <section><h4 class="km-section-title">Источники</h4>
+        <ol class="km-sources">${NORM_SRC.map(([t, u]) => `<li><a href="${u}" target="_blank" rel="noopener">${esc(t)}</a></li>`).join('')}</ol></section>
+    </div></div></div></div>`;
+  document.body.style.overflow = 'hidden';
+  $('[data-fk="norm-close"]').focus();
+}
+
+function closeModal(){
+  const wasPick = pick;
+  const wasNorm = !!$('#normTitle');
+  pick = null; $('#modal').innerHTML = ''; document.body.style.overflow = '';
+  if (wasPick != null){ const el = document.querySelector(`[data-fk="pick-${wasPick}"]`) || $('[data-fk="pickm"]'); if (el) el.focus({preventScroll: true}); }
+  if (wasNorm){ const el = $('[data-fk="norm"]'); if (el) el.focus({preventScroll: true}); }
+}
+
+/* ============================================================
+   10. События
+   ============================================================ */
+document.addEventListener('click', e => {
+  if (e.target.classList && e.target.classList.contains('km-scrim')) return closeModal();
+  const t = e.target.closest('[data-act]');
+  if (!t || t.disabled) return;
+  const d = +t.dataset.d, i = +t.dataset.i;
+  const itemsOf = () => t.dataset.d === 'x' ? curSes().items : P.days[d].items;
+  switch (t.dataset.act){
+    case 'mode':    if (mode === t.dataset.v && !cur) return; leaveSes(); mode = t.dataset.v; hiM = null; open = null;
+                    try { localStorage.setItem('muscle-map-mode', mode); } catch (_) {} break;
+    case 'wk':      leaveSes(); wk = addDays(wk, 7 * +t.dataset.dir); if (wk > weekOf(today())) wk = weekOf(today()); hiM = null; break;
+    case 'wknow':   leaveSes(); wk = weekOf(today()); hiM = null; render(); return $('[data-fk="wk-prev"]').focus();
+    case 'toweek':  { const id = cur; leaveSes(); hiM = null; render(); toTop(); const el = $(`[data-fk="ses-${id}"]`); if (el) el.focus({preventScroll: true}); return; }
+    case 'ses':     return openSes(t.dataset.id);
+    case 'start':   return newSession(t.dataset.d === 'free' ? null : d);
+    case 'xadd':    addLogSet(t.dataset.id); break;
+    case 'xrm':     curSes().items[i].sets.splice(+t.dataset.s, 1); break;
+    case 'xremove': { const it = curSes().items[i];
+                      if (it.sets.length && !confirm(`Убрать «${titleOf(it, BY_ID[it.id])}» из записи вместе с подходами?`)) return;
+                      curSes().items.splice(i, 1); break; }
+    case 'xdetail': { const x = curSes(), r = sesRows(x).find(z => z.id === t.dataset.id), it = r.i >= 0 ? x.items[r.i] : null;
+                      return openSheet(r.id, r.tpl || it || {id: r.id}); }
+    case 'delses':  if (!confirm('Удалить эту запись из дневника?')) return;
+                    dropSes(curSes()); cur = null; render(); return toTop();
+    case 'view':    view = t.dataset.v === 'week' ? 'week' : +t.dataset.v; open = null; if (!t.dataset.keep) hiM = null; break;
+    case 'scopeopen': view = d; open = {d, i}; hiM = null; render(); return $(`[data-fk="ex-${d}-${i}"]`).focus();
+    case 'pickm':   return openPicker(d, t.dataset.m);
+    case 'fmus':    fMus = ''; renderFilters(); renderResults(); return $('#q').focus();
+    case 'toggle':  open = (open && open.d === d && open.i === i) ? null : {d, i}; hiM = null; break;
+    case 'step':    step(t.dataset.k, +t.dataset.dir); break;
+    case 'remove':  itemsOf().splice(i, 1); open = null; break;
+    case 'muscle':  hiM = hiM === t.dataset.m ? null : t.dataset.m; if (mode === 'plan'){ open = null; render(); return showScope(); } break;
+    case 'clearhl': hiM = null; open = null; break;
+    case 'pick':    return openPicker(t.dataset.d === 'x' ? 'x' : d);
+    case 'detail':  return openSheet(itemsOf()[i].id, itemsOf()[i]);
+    case 'preview': return openSheet(t.dataset.id);
+    case 'back':    return showPicker();
+    case 'animstop':{ stopAnim(t.dataset.id); const el = $('[data-fk="anim"]'); if (el) el.focus(); return; }
+    case 'animplay':{ playAnim(t.dataset.id); return; }
+    case 'close':   return closeModal();
+    case 'part':    fPart = t.dataset.p; renderFilters(); renderResults(); document.querySelector(`[data-fk="part-${fPart || 'all'}"]`).focus(); return;
+    case 'add':     return addExercise(t.dataset.id);
+    case 'export':  return exportProgram();
+    case 'import':  return $('#fImport').click();
+    case 'reset':   if (!confirm('Вернуть стартовую программу? Текущая программа будет заменена. Дневник не изменится.')) return;
+                    P = structuredClone(DEFAULT); view = 0; open = null; hiM = null; break;
+    case 'theme':   return toggleTheme();
+    case 'norm':    return openNorm();
+    default: return;
+  }
+  render();
+});
+/* Поле сохраняется на blur. Если blur случился от нажатия на кнопку, перерисуем после её click —
+   иначе кнопка исчезнет из-под курсора и нажатие потеряется. */
+let pointerDown = false, pending = false;
+const renderSoon = () => { if (pointerDown) pending = true; else render(); };
+document.addEventListener('pointerdown', () => { pointerDown = true; }, true);
+document.addEventListener('pointerup', () => setTimeout(() => { pointerDown = false; if (pending){ pending = false; render(); } }, 0), true);
+document.addEventListener('change', e => {
+  const t = e.target;
+  if (t.dataset.rename != null){ const di = +t.dataset.rename; P.days[di].name = t.value.trim() || ('Тренировка ' + (di + 1)); renderSoon(); }
+  else if (t.dataset.num){ commitNum(t.dataset.num, t.value); renderSoon(); }
+  else if (t.dataset.edit){ const it = P.days[+t.dataset.d].items[+t.dataset.i]; const v = t.value.trim(); if (v) it[t.dataset.edit] = v; else delete it[t.dataset.edit]; renderSoon(); }
+  else if (t.dataset.sesdate){
+    const x = curSes();
+    if (/^\d{4}-\d{2}-\d{2}$/.test(t.value) && t.value <= today()){ x.date = t.value; wk = weekOf(x.date); } else t.value = x.date;
+    renderSoon();
+  }
+  else if (t.id === 'fEq'){ fEq = t.value; renderResults(); }
+});
+document.addEventListener('input', e => {
+  const t = e.target;
+  if (t.id === 'q'){ q = t.value; renderResults(); }
+  else if (t.dataset.num){ t.style.width = Math.max(2, t.value.length) + 0.6 + 'ch'; }
+});
+document.addEventListener('focusin', e => { if (e.target.dataset && e.target.dataset.num) setTimeout(() => { try { e.target.select(); } catch (_) {} }, 0); });
+document.addEventListener('keydown', e => {
+  const t = e.target;
+  if (t.dataset && (t.dataset.num || t.dataset.rename != null || t.dataset.edit)){
+    if (e.key === 'Enter'){ t.blur(); return; }
+    if (e.key === 'Escape'){ t.value = t.defaultValue; t.blur(); return; }
+    if (t.dataset.num && (e.key === 'ArrowUp' || e.key === 'ArrowDown')){
+      e.preventDefault(); commitNum(t.dataset.num, t.value); step(t.dataset.num, e.key === 'ArrowUp' ? 1 : -1); render(); return;
+    }
+  }
+  if (e.key === 'Escape'){ if ($('#modal').innerHTML) closeModal(); hideTip(); }
+});
+
+/* ============================================================
+   11. Экспорт / импорт / тема
+   ============================================================ */
+function exportProgram(){
+  const b = new Blob([JSON.stringify({days: P.days, log: L.sessions}, null, 2)], {type: 'application/json'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(b); a.download = 'muscle-map-' + today() + '.json'; a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+$('#fImport').onchange = e => {
+  const f = e.target.files[0]; if (!f) return;
+  const r = new FileReader();
+  r.onload = () => {
+    try {
+      const d = JSON.parse(r.result);
+      if (!valid(d)) throw 0;
+      const lg = Array.isArray(d.log) ? cleanLog({sessions: d.log}) : null;
+      const takeLog = lg && (!L.sessions.length || confirm(`В файле дневник: ${lg.sessions.length} ${plural(lg.sessions.length, ['запись', 'записи', 'записей'])}. Заменить им текущий дневник?`));
+      P = migrate(d); view = P.days[0].items.length ? 0 : 'week'; open = null; hiM = null;
+      if (takeLog){ L = lg; cur = null; }
+      render();
+    } catch (_) { alert('Не похоже на файл программы'); }
+    e.target.value = '';
+  };
+  r.readAsText(f);
+};
+const isDark = () => document.documentElement.dataset.theme ? document.documentElement.dataset.theme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+function renderTools(){
+  $('#tools').innerHTML =
+    btn('Экспорт', {size: 'sm', ic: 'download', attrs: 'data-act="export" title="Сохранить программу и дневник в файл"'}) +
+    btn('Импорт', {size: 'sm', ic: 'upload', attrs: 'data-act="import" title="Загрузить программу и дневник из файла"'}) +
+    (mode === 'plan' ? btn('Сбросить', {v: 'danger', size: 'sm', ic: 'reset', attrs: 'data-act="reset" title="Вернуть стартовую программу (дневник не изменится)"'}) : '') +
+    btn('', {v: 'ghost', size: 'sm', ic: isDark() ? 'sun' : 'moon', attrs: `data-act="theme" data-fk="theme" aria-label="${isDark() ? 'Светлая тема' : 'Тёмная тема'}" title="${isDark() ? 'Светлая тема' : 'Тёмная тема'}"`});
+}
+function toggleTheme(){
+  const next = isDark() ? 'light' : 'dark';
+  document.documentElement.dataset.theme = next;
+  try { localStorage.setItem('muscle-map-theme', next); } catch (e) {}
+  renderTools(); $('[data-fk="theme"]').focus();
+}
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change', renderTools);
+
+/* при запуске: последний раздел и открытая запись — телефон в зале мог перезагрузить страницу */
+wk = weekOf(today());
+try {
+  if (localStorage.getItem('muscle-map-mode') === 'log') mode = 'log';
+  const c = localStorage.getItem('muscle-map-cur'), x = c && sesById(c);
+  if (mode === 'log' && x){ cur = x.id; wk = weekOf(x.date); }
+} catch (e) {}
+L.sessions = L.sessions.filter(x => x.id === cur || sesStats(x).n);   // пустые записи не храним
+render();
+</script>
+<script>
+// Личные записи хранятся в локальном файле, который исключён из Git.
+if (location.protocol === 'file:' || ['localhost', '127.0.0.1'].includes(location.hostname)) {
+  const localData = document.createElement('script');
+  localData.src = 'data/local-workout.js';
+  document.body.appendChild(localData);
+}
+</script>
+</body>
+</html>
