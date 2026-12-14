@@ -4,3 +4,10 @@ backup/
 images/
 data/local-workout.js
 *.local.json
+
+dist/
+*.p12
+*.jks
+*.dpapi
+.taste-skill/
+node_modules/

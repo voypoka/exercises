@@ -697,6 +697,7 @@ html { background: var(--bg); }
   .km-screen__stats .km-stat { flex: 1; min-width: 0; }
 }
 </style>
+<link rel="stylesheet" href="workout.css">
 </head>
 <body>
 <div class="km-screen" id="screen">
@@ -713,6 +714,7 @@ html { background: var(--bg); }
     <div class="km-row km-screen__tools" style="gap:8px" id="tools"></div>
   </div>
 
+  <div id="workoutBar" hidden></div>
   <div class="km-screen__grid" id="grid">
     <div class="km-screen__list" id="list"></div>
 
@@ -745,6 +747,7 @@ html { background: var(--bg); }
 
 <script src="data/exercises.js"></script>
 <script src="data/body.js"></script>
+<script src="workout.js"></script>
 <script>
 /* ============================================================
    1. Мышечные группы
@@ -847,7 +850,7 @@ const WEIGHT_STEP = { 'kettlebell': 4 };
    2. Данные
    ============================================================ */
 const EX = window.EXERCISES;
-const BY_ID = Object.fromEntries(EX.map(e => [e.id, e]));
+const BY_ID = Object.assign(Object.create(null), Object.fromEntries(EX.map(e => [e.id, e])));
 
 /** Вклад одного подхода упражнения: {группа: доля подхода} */
 const _cache = {};
@@ -889,6 +892,7 @@ const stepsOf = ex => (ex.ru || []).filter(s => !/^Повторите/.test(s));
 /* ============================================================
    3. Программа: только упражнения — подходы, вес и повторы пишутся в дневник
    ============================================================ */
+const cloneData = value => JSON.parse(JSON.stringify(value));
 const DEFAULT = {
   days: [
     {name: 'Тренировка 1', items: [
@@ -932,7 +936,7 @@ function valid(p){ return p && Array.isArray(p.days) && p.days.length && p.days.
 let P = null;
 try { const v3 = JSON.parse(localStorage.getItem(KEY)); if (valid(v3)) P = migrate(v3); } catch (e) {}
 if (!P) try { const v2 = JSON.parse(localStorage.getItem(OLD_KEY)); if (valid(v2)) P = migrate(v2); } catch (e) {}
-if (!P) P = structuredClone(DEFAULT);
+if (!P) P = cloneData(DEFAULT);
 /* Что появилось в стартовой программе позже — один раз переносим в сохранённую программу.
    Целый день — если там он пустой; отдельные упражнения (ids) — в конец дня, если их там нет.
    Уберёшь потом сам — не вернётся. */
@@ -948,10 +952,10 @@ try {
     const d = P.days[s.day], def = DEFAULT.days[s.day].items;
     if (!d) continue;
     if (!s.ids){
-      if (!d.items.length){ d.items = structuredClone(def); changed = true; }
+      if (!d.items.length){ d.items = cloneData(def); changed = true; }
     } else if (d.items.length){                   // день, очищенный вручную, не трогаем
       for (const id of s.ids) if (!d.items.some(it => it.id === id)){
-        d.items.push(structuredClone(def.find(it => it.id === id))); changed = true;
+        d.items.push(cloneData(def.find(it => it.id === id))); changed = true;
       }
     }
   }
@@ -964,9 +968,13 @@ try {
 const LOG_KEY = 'muscle-map-log-v1';
 function cleanLog(l){
   if (!l || !Array.isArray(l.sessions)) return null;
-  return {sessions: l.sessions.filter(x => x && /^\d{4}-\d{2}-\d{2}$/.test(x.date) && Array.isArray(x.items)).map(x => ({
-    id: String(x.id || 's' + Math.random().toString(36).slice(2)), date: x.date, day: Number.isInteger(x.day) ? x.day : null,
+  const live = l.sessions.find(x => x?.live && x.started > 0 && Array.isArray(x.items));
+  return {...preferences(l), sessions: l.sessions.filter(x => x && /^\d{4}-\d{2}-\d{2}$/.test(x.date) && Array.isArray(x.items)).map(x => ({
+    id: /^[a-zA-Z0-9_-]+$/.test(String(x.id || '')) ? String(x.id) : 's' + Math.random().toString(36).slice(2), date: x.date, day: Number.isInteger(x.day) ? x.day : null,
     name: String(x.name || 'Тренировка'), started: +x.started || 0,
+    live: x === live,
+    snapshot: !!x.snapshot, ended: +x.ended || undefined,
+    until: x.until > 0 && x.until <= Date.now() + 3600000 ? +x.until : undefined,
     items: x.items.filter(it => it && BY_ID[it.id] && Array.isArray(it.sets)).map(it => ({...it,
       sets: it.sets.filter(y => y && y.done !== false)      // черновик прошлой версии: неотмеченные подходы не записаны
         .map(y => ({kg: Math.max(0, +y.kg || 0), reps: Math.max(1, Math.round(+y.reps) || 1)}))}))
@@ -974,8 +982,10 @@ function cleanLog(l){
 }
 let L = null;
 try { L = cleanLog(JSON.parse(localStorage.getItem(LOG_KEY))); } catch (e) {}
-if (!L) L = {sessions: []};
-const save = () => { try { localStorage.setItem(KEY, JSON.stringify(P)); localStorage.setItem(LOG_KEY, JSON.stringify(L)); } catch (e) {} };
+if (!L) L = {sessions: [], ...preferences({})};
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(P)); localStorage.setItem(LOG_KEY, JSON.stringify(L)); } catch (e) {
+  if (!$('#storageError')) document.body.insertAdjacentHTML('afterbegin','<div id="storageError" role="alert">Запись не сохранилась на устройстве. Сделай экспорт до закрытия приложения.</div>');
+} };
 
 let view = P.days[0].items.length ? 0 : 'week';   // 'week' | индекс тренировки
 let open = null;                                   // {d, i} — раскрытое упражнение
@@ -998,7 +1008,7 @@ function sesStats(x){
 function prevOf(id, ses){
   let best = null, sets = null;
   for (const x of L.sessions){
-    if (x === ses || (ses && byTime(x, ses) >= 0)) continue;
+    if (x.live || x === ses || (ses && byTime(x, ses) >= 0)) continue;
     const it = x.items.find(y => y.id === id && y.sets.length);
     if (it && (!best || byTime(x, best) > 0)){ best = x; sets = it.sets; }
   }
@@ -1011,6 +1021,7 @@ function historyOf(id, n = 6){
 }
 /** Упражнения записи: тренировка программы по порядку, затем добавленные в запись */
 function sesRows(x){
+  if (x.snapshot) return x.items.map((it,i) => ({id:it.id, tpl:null, i}));
   const tpl = x.day != null && P.days[x.day] ? P.days[x.day].items : [];
   const rows = tpl.map(t => ({id: t.id, tpl: t, i: x.items.findIndex(y => y.id === t.id)}));
   const seen = new Set(tpl.map(t => t.id));
@@ -1022,6 +1033,8 @@ function sesRows(x){
 function nextSet(x, id){
   const it = x.items.find(y => y.id === id), got = it ? it.sets : [], n = got.length;
   const prev = prevOf(id, x), ref = prev ? prev.sets : null;
+  const goal = L.goals[id];
+  if (!n && goal && !ref) return {kg:goal.kg, reps:goal.reps};
   const same = ref && got.every((y, k) => ref[k] && ref[k].kg === y.kg && ref[k].reps === y.reps);
   const s = n === 0 ? (ref && ref[0]) : (same && ref[n]) || got[n - 1];
   return s ? {kg: s.kg, reps: s.reps} : {kg: isBW(BY_ID[id]) ? 0 : 10, reps: 10};
@@ -1030,7 +1043,7 @@ const dropSes = x => { const k = L.sessions.indexOf(x); if (k >= 0) L.sessions.s
 /** Уходим из записи: упражнения без подходов не храним, пустую запись — тоже */
 function leaveSes(){
   const x = curSes();
-  if (x){ x.items = x.items.filter(it => it.sets.length); if (!x.items.length) dropSes(x); }
+  if (x && !x.live){ x.items = x.items.filter(it => it.sets.length); if (!x.items.length) dropSes(x); }
   cur = null;
 }
 
@@ -1106,10 +1119,10 @@ const nEx = n => n + ' ' + plural(n, ['упражнение', 'упражнен�
 const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const LOCAL_ASSETS = location.protocol === 'file:' || ['localhost', '127.0.0.1'].includes(location.hostname);
 const PUBLIC_THUMB = 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="180" height="180" viewBox="0 0 180 180"><rect width="180" height="180" rx="18" fill="#e8ede9"/><path d="M47 71v38m14-50v62m58-62v62m14-50v38M61 90h58" fill="none" stroke="#496457" stroke-width="9" stroke-linecap="round"/></svg>');
-const img = ex => LOCAL_ASSETS ? `images/${ex.id}-${ex.m}.jpg` : PUBLIC_THUMB;
+const img = ex => LOCAL_ASSETS ? `images/${ex.id}-${ex.m}.jpg` : muscleThumb(ex);
 document.addEventListener('error', e => {
   if (e.target instanceof HTMLImageElement && e.target.getAttribute('src')?.startsWith('images/'))
-    e.target.src = PUBLIC_THUMB;
+    e.target.src = muscleThumb(BY_ID[e.target.getAttribute('src').split('/')[1].split('-')[0]]);
 }, true);
 const gif = ex => `https://raw.githubusercontent.com/hasaneyldrm/exercises-dataset/main/videos/${ex.id}-${ex.m}.gif`;
 const $ = s => document.querySelector(s);
@@ -1149,6 +1162,8 @@ function weekRel(w){
 const hm = ts => { const d = new Date(ts); return d.getHours() + ':' + pad(d.getMinutes()); };
 
 const ICONS = {
+  timer: 'M12 5a8 8 0 1 1 0 16a8 8 0 1 1 0-16M10 2h4M12 9v4l3 2M18 7l2-2',
+  chart: 'M3 19h18M5 15l5-6 4 3 6-8M15 4h5v5',
   plus: 'M12 5v14M5 12h14', minus: 'M5 12h14', close: 'M6.5 6.5l11 11M17.5 6.5l-11 11',
   trash: 'M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4.5h6V7',
   search: 'M11 4.5a6.5 6.5 0 1 1 0 13a6.5 6.5 0 0 1 0-13zM20 20l-4.3-4.3',
@@ -1223,8 +1238,12 @@ function render(){
   const openEx = openIt ? BY_ID[openIt.id] : null;
   const hl = hiM ? new Set([hiM]) : openEx ? new Set(Object.keys(contrib(openEx))) : null;
 
-  renderTop(); renderBar(); renderTools();
-  $('#list').innerHTML = mode === 'plan' ? (hiM ? scopeList(hiM) : view === 'week' ? weekList() : dayList(view)) : cur ? sesEditor(curSes()) : logWeek();
+  renderTop(); renderBar(); renderTools(); renderWorkoutBar();
+  $('#screen').classList.toggle('km-progress', mode === 'progress');
+  $('#list').innerHTML = mode === 'progress' ? showProgress() : mode === 'plan' ? (hiM ? scopeList(hiM) : view === 'week' ? weekList() : dayList(view)) : cur ? sesEditor(curSes()) : logWeek();
+  if (!cur && !liveSession() && mode !== 'progress' && (mode === 'plan' || wk === weekOf(today()))) {
+    $('#list').insertAdjacentHTML('afterbegin', btn('Начать тренировку', {ic:'play', size:'lg', v:'primary', block:true, attrs:'data-act="choose"'}));
+  }
   $('#grid').classList.toggle('km-screen__grid--list-first', mode === 'log');
   $('#screen').classList.toggle('km-screen--focus', mode === 'log' && !!cur);
   $('#mapTitle').textContent = c.title;
@@ -1237,14 +1256,14 @@ function render(){
 
   if (fk){ const el = document.querySelector(`[data-fk="${fk}"]`); if (el && el !== document.activeElement) el.focus({preventScroll: true}); }
   save();
-  try { localStorage.setItem('muscle-map-cur', mode === 'log' && cur ? cur : ''); } catch (e) {}
+  try { localStorage.setItem('muscle-map-mode', mode); localStorage.setItem('muscle-map-cur', mode === 'log' && cur ? cur : ''); } catch (e) {}
 }
 
 function renderTop(){
-  $('#nav').innerHTML = [['plan', 'Программа', 'list'], ['log', 'Дневник', 'calendar']].map(([id, l, ic]) =>
+  $('#nav').innerHTML = [['plan', 'Программа', 'list'], ['log', 'Дневник', 'calendar'], ['progress','Прогресс','chart']].map(([id, l, ic]) =>
     `<button type="button" class="km-nav__item"${mode === id ? ' aria-current="page"' : ''} data-act="mode" data-v="${id}" data-fk="nav-${id}">${icon(ic, 18)}${l}</button>`).join('');
   if (mode === 'log'){
-    const ws = weekSessions(wk).filter(x => sesStats(x).n), planned = P.days.filter(d => d.items.length).length, done = score(logSrc(ws));
+    const ws = weekSessions(wk).filter(x => !x.live && sesStats(x).n), planned = P.days.filter(d => d.items.length).length, done = score(logSrc(ws));
     const sets = ws.reduce((a, x) => a + sesStats(x).n, 0);
     $('#stats').innerHTML =
       stat(ws.length, 'тренировок ' + (wk === weekOf(today()) ? 'на этой неделе' : 'за неделю'), planned && ws.length <= planned ? planned : null) +
@@ -1261,14 +1280,24 @@ function renderTop(){
     stat(covered, 'мышц в работе', GROUPS.length);
 }
 function renderBar(){
+  if (mode === 'progress') {
+    $('#tabs').innerHTML = '<h2 class="km-panel__title">Старт и последние тренировки</h2>';
+    return;
+  }
   if (mode === 'plan'){
     const tabs = [{id: 'week', label: 'Неделя', meta: exCount() + ' упр.'}]
       .concat(P.days.map((d, i) => { const n = d.items.length; return {id: i, n: i + 1, label: d.name, meta: n ? n + ' упр.' : 'пусто'}; }));
     $('#tabs').innerHTML = `<div class="km-tabs" role="tablist" aria-label="Что показать">` + tabs.map(t => {
       const on = view === t.id;
+      const compact = t.n && t.label === 'Тренировка ' + t.n ? 'День ' + t.n : t.label;
       return `<button type="button" role="tab" class="km-tab" aria-selected="${on}" data-act="view" data-v="${t.id}" data-fk="tab-${t.id}">
-        ${t.n ? `<span class="km-tab__n">${t.n}</span>` : ''}<span>${esc(t.label)}</span><span class="km-tab__meta">${t.meta}</span></button>`;
+        ${t.n ? `<span class="km-tab__n">${t.n}</span>` : ''}<span class="km-tab__title">${esc(t.label)}</span><span class="km-tab__short">${esc(compact)}</span><span class="km-tab__meta">${t.meta}</span></button>`;
     }).join('') + '</div>';
+    const tab = $('.km-tab[aria-selected="true"]');
+    if (tab) {
+      const strip = $('.km-tabs');
+      strip.scrollLeft = Math.max(0, tab.offsetLeft - strip.offsetLeft + tab.offsetWidth - strip.clientWidth + 4);
+    }
     return;
   }
   if (cur){ $('#tabs').innerHTML = btn('К неделе', {ic: 'chevron-left', attrs: 'data-act="toweek" data-fk="toweek"'}); return; }
@@ -1355,6 +1384,7 @@ function exItem(di, ii){
     h += `<div class="km-ex__body">
       <div class="km-ex__muscles"><span class="km-ex__label">Работают:</span>${muscles.map(g => `<span class="km-chip km-chip--${roles[g] === 'primary' ? 'accent' : 'neutral'}">${RU[g]}</span>`).join('')}</div>
       ${last ? `<div class="km-prev">В дневнике, ${fShort(last.s.date)}: <b>${setsText(last.sets, bw)}</b></div>` : ''}
+      ${goalLine(it.id)}
       <div class="km-ex__fields">
         <label class="km-field"><span>Своё название</span><input value="${esc(it.title || '')}" placeholder="${esc(cap(ex.n))}" data-edit="title" data-d="${di}" data-i="${ii}" data-fk="title-${k}"></label>
         <label class="km-field"><span>Заметка</span><input value="${esc(it.note || '')}" placeholder="наклон, сиденье, хват…" data-edit="note" data-d="${di}" data-i="${ii}" data-fk="note-${k}"></label>
@@ -1375,24 +1405,25 @@ function stepper(key, value, label, isReps){
 }
 /* ---------- дневник: неделя ---------- */
 function logWeek(){
-  const ws = weekSessions(wk).filter(x => sesStats(x).n), isNow = wk === weekOf(today());
+  const ws = weekSessions(wk).filter(x => !x.live && sesStats(x).n), isNow = wk === weekOf(today());
   const had = new Set(ws.map(x => x.day).filter(d => d != null));
   const todo = P.days.map((d, di) => di).filter(di => P.days[di].items.length && !had.has(di));
   let h = '';
-  if (!L.sessions.length) h += `<div class="km-panel" style="padding:12px 16px">${hint('Программа — шаблон. Сделал подход — открой тренировку и нажми «Добавить подход» у упражнения: вес и повторы подставятся из прошлого раза, поправь, если нужно.')}</div>`;
+  if (!L.sessions.length && !isNow) h += `<div class="km-panel" style="padding:12px 16px">${hint('Выбери тренировку, чтобы добавить пропущенную запись за эту неделю.')}</div>`;
   h += ws.map(sesCard).join('');
+  if (isNow && liveSession()) return h || '<p class="km-muted">После завершения тренировка появится здесь.</p>';
   if (!P.days.some(d => d.items.length))
     h += `<div class="km-empty"><span class="km-empty__icon" aria-hidden="true">${icon('calendar', 24)}</span>
       <div class="km-empty__title">Программа пока пустая</div>
       <p class="km-empty__text">Добавь упражнения в «Программу» — отсюда их можно будет записывать каждую неделю.</p>
       ${btn('Открыть программу', {v: 'primary', ic: 'list', attrs: 'data-act="mode" data-v="plan"'})}</div>`;
-  else todo.forEach((di, k) => { h += todoCard(di, k === 0 && isNow); });
+  else todo.forEach(di => { h += todoCard(di); });
   const again = P.days.map((d, di) => di).filter(di => P.days[di].items.length && had.has(di));
   const free = btn(again.length ? 'Вне программы' : 'Тренировка вне программы',
     {v: 'ghost', size: again.length ? 'sm' : 'md', ic: 'plus', block: !again.length, attrs: 'data-act="start" data-d="free" data-fk="start-free"'});
   if (!again.length) return h + free;
   return h + `<div class="km-newses"><div class="km-newses__label">Записать ещё раз за эту неделю</div><div class="km-row" style="gap:8px">` +
-    again.map(di => btn(P.days[di].name, {size: 'sm', ic: 'pencil', attrs: `data-act="start" data-d="${di}" data-fk="again-${di}"`})).join('') + free + '</div></div>';
+    again.map(di => btn(esc(P.days[di].name), {size: 'sm', ic: 'pencil', attrs: `data-act="start" data-d="${di}" data-fk="again-${di}"`})).join('') + free + '</div></div>';
 }
 const sesNum = x => x.day != null ? x.day + 1 : icon('dumbbell', 22);
 function sesCard(x){
@@ -1406,18 +1437,18 @@ function sesCard(x){
   return `<section class="km-panel km-sescard">
     <div class="km-sescard__head"><span class="km-sescard__n" aria-hidden="true">${sesNum(x)}</span>
       <div class="km-sescard__main"><h3 class="km-sescard__title">${esc(x.name)}</h3>
-        <div class="km-sescard__meta">${fDay(x.date)} · ${nSets(st.n)}${st.ton ? ' · поднято ' + fton(st.ton) + ' кг' : ''}</div></div>
+        <div class="km-sescard__meta">${fDay(x.date)}${x.ended ? ' · ' + duration(x) : ''} · ${nSets(st.n)}${st.ton ? ' · поднято ' + fton(st.ton) + ' кг' : ''}</div></div>
       <span class="km-chip km-chip--accent">${icon('check', 14, '', 2.2)}Записана</span></div>
     <div class="km-sescard__rows">${rows}</div>
     <div class="km-sescard__actions">${btn('Открыть запись', {size: 'sm', ic: 'pencil', attrs: `data-act="ses" data-id="${x.id}" data-fk="ses-${x.id}"`})}</div></section>`;
 }
-function todoCard(di, main){
+function todoCard(di){
   const d = P.days[di], isNow = wk === weekOf(today());
   return `<section class="km-panel km-sescard km-sescard--todo">
     <div class="km-sescard__head"><span class="km-sescard__n" aria-hidden="true">${di + 1}</span>
       <div class="km-sescard__main"><h3 class="km-sescard__title">${esc(d.name)}</h3>
         <div class="km-sescard__meta">${isNow ? 'На этой неделе ещё не записана' : 'Не записана'} · в программе ${nEx(d.items.length)}</div></div></div>
-    <div class="km-sescard__actions">${btn('Записать', {v: main ? 'primary' : 'secondary', ic: 'pencil', attrs: `data-act="start" data-d="${di}" data-fk="start-${di}"`})}</div></section>`;
+    <div class="km-sescard__actions">${btn(isNow ? 'Начать' : 'Записать', {v: 'secondary', ic: isNow ? 'play' : 'pencil', attrs: `data-act="start" data-d="${di}" data-fk="start-${di}"`})}</div></section>`;
 }
 
 /* ---------- дневник: запись ---------- */
@@ -1427,14 +1458,15 @@ function sesEditor(x){
     <div class="km-seshead__top"><span class="km-sescard__n" aria-hidden="true">${sesNum(x)}</span>
       <div class="km-sescard__main"><h2 class="km-seshead__title">${esc(x.name)}</h2>
         <div class="km-seshead__meta">${st.n ? nSets(st.n) + ' записано' + (st.ton ? ' · поднято ' + fton(st.ton) + ' кг' : '') : 'Пока ничего не записано'}</div></div></div>
-    <div class="km-seshead__row"><label class="km-date"><span>Дата</span><input type="date" value="${x.date}" max="${today()}" data-sesdate="1" data-fk="sesdate"></label></div>
-    ${st.n ? '' : hint('Сделал подход — нажми «Добавить подход» у упражнения. Вес и повторы подставятся из прошлого раза — поправь, если было иначе.')}
+    ${x.live ? restSelect() : `<div class="km-seshead__row"><label class="km-date"><span>Дата</span><input type="date" value="${x.date}" max="${today()}" data-sesdate="1" data-fk="sesdate"></label></div>`}
+    ${st.n ? '' : hint('После подхода нажми «Добавить подход». Вес и повторы можно поправить в строке.')}
   </section>`;
   if (!rows.length)
     h += `<div class="km-empty"><span class="km-empty__icon" aria-hidden="true">${icon('dumbbell', 24)}</span>
       <div class="km-empty__title">Пока пусто</div><p class="km-empty__text">Добавь упражнения, которые делаешь сегодня.</p></div>`;
   rows.forEach(r => { h += logItem(x, r); });
   h += btn('Добавить упражнение', {size: 'lg', ic: 'plus', block: true, attrs: 'data-act="pick" data-d="x" data-fk="pick-x"'});
+  if (x.live) return h + btn(st.n ? 'Завершить тренировку' : 'Отменить тренировку', {v:st.n ? 'primary' : 'danger', size:'lg', attrs:'data-act="finish"'});
   return h + `<div class="km-row" style="justify-content:space-between">${st.n ? btn('Удалить запись', {v: 'danger', size: 'sm', ic: 'trash', attrs: 'data-act="delses"'}) : '<span></span>'}${btn('Готово', {v: 'primary', ic: 'check', attrs: 'data-act="toweek" data-fk="done-edit"'})}</div>`;
 }
 function logItem(x, r){
@@ -1466,6 +1498,7 @@ function logItem(x, r){
       <span class="km-chip km-ex__count${n ? ' km-chip--accent' : ''}">${n} подх.</span>
     </div>
     <div class="km-prev">${ref}</div>
+    ${x.live ? goalLine(k, x) : ''}
     ${rowsH}
     ${btn('Добавить подход' + addHint, {ic: 'plus', block: true, attrs: `data-act="xadd" data-id="${r.id}" data-fk="xadd-${k}"`})}
     ${r.tpl ? '' : `<div class="km-ex__foot"><span></span>${btn('Убрать из записи', {v: 'danger', size: 'sm', ic: 'trash', attrs: `data-act="xremove" data-i="${r.i}"`})}</div>`}
@@ -1561,7 +1594,9 @@ function setRef(key){
 }
 const clampF = (f, v) => f === 'kg' ? Math.min(500, Math.max(0, Math.round(v * 100) / 100)) : Math.min(100, Math.max(1, Math.round(v)));
 function step(key, dir){
-  const {set, f, ex} = setRef(key), st = f === 'kg' ? stepOf(ex) : 1, q = set[f] / st;
+  const {set, f, ex} = setRef(key), st = f === 'kg' ? (L.goals[ex.id]?.step || stepOf(ex)) : 1;
+  if (f === 'kg' && L.goals[ex.id]) { set.kg = clampF(f, set.kg + dir * st); return; }
+  const q = set[f] / st;
   set[f] = clampF(f, dir > 0 ? (Math.floor(q + 1e-9) + 1) * st : (Math.ceil(q - 1e-9) - 1) * st);
 }
 function commitNum(key, raw){
@@ -1737,9 +1772,12 @@ function toTop(sel){
 }
 /** Новая запись — пустая: подходы добавляются по одному, когда сделаны */
 function newSession(di){
+  const live = wk === weekOf(today());
+  if (live && liveSession()) return openSes(liveSession().id);
   leaveSes();
   const t = today(), d = di != null ? P.days[di] : null;
-  const x = {id: 's' + Date.now().toString(36), date: wk === weekOf(t) ? t : wk, day: d ? di : null, name: d ? d.name : 'Своя тренировка', started: Date.now(), items: []};
+  const x = {id: 's' + Date.now().toString(36), date: wk === weekOf(t) ? t : wk, day: d ? di : null, name: d ? d.name : 'Своя тренировка', started: Date.now(), live, snapshot:true,
+    items: d ? d.items.map(it => ({...it, sets:[]})) : []};
   L.sessions.push(x);
   openSes(x.id);
   if (!d) openPicker('x');
@@ -1755,6 +1793,7 @@ function addLogSet(id){
     x.items.push(it);
   }
   it.sets.push(set);
+  if (x.live && L.rest) x.until = Date.now() + L.rest * 1000;
 }
 
 /* ---------- окно «Откуда норма» ---------- */
@@ -1812,18 +1851,35 @@ document.addEventListener('click', e => {
   const d = +t.dataset.d, i = +t.dataset.i;
   const itemsOf = () => t.dataset.d === 'x' ? curSes().items : P.days[d].items;
   switch (t.dataset.act){
-    case 'mode':    if (mode === t.dataset.v && !cur) return; leaveSes(); mode = t.dataset.v; hiM = null; open = null;
-                    try { localStorage.setItem('muscle-map-mode', mode); } catch (_) {} break;
+    case 'choose': return chooseWorkout();
+    case 'begin': closeModal(); wk = weekOf(today()); return newSession(t.dataset.d === 'free' ? null : d);
+    case 'finish': return finishWorkout();
+    case 'template': return saveTemplate(t.dataset.id);
+    case 'extend': liveSession().until = Math.max(Date.now(),liveSession().until) + 15000; break;
+    case 'skip': delete liveSession().until; break;
+    case 'goal': return editGoal(t.dataset.id);
+    case 'ungoal': delete L.goals[t.dataset.id]; closeModal(); break;
+    case 'mode':    if (mode === t.dataset.v && !cur) return; leaveSes(); mode = t.dataset.v; hiM = null; open = null; break;
     case 'wk':      leaveSes(); wk = addDays(wk, 7 * +t.dataset.dir); if (wk > weekOf(today())) wk = weekOf(today()); hiM = null; break;
     case 'wknow':   leaveSes(); wk = weekOf(today()); hiM = null; render(); return $('[data-fk="wk-prev"]').focus();
     case 'toweek':  { const id = cur; leaveSes(); hiM = null; render(); toTop(); const el = $(`[data-fk="ses-${id}"]`); if (el) el.focus({preventScroll: true}); return; }
     case 'ses':     return openSes(t.dataset.id);
     case 'start':   return newSession(t.dataset.d === 'free' ? null : d);
-    case 'xadd':    addLogSet(t.dataset.id); break;
-    case 'xrm':     curSes().items[i].sets.splice(+t.dataset.s, 1); break;
+    case 'xadd': {
+      addLogSet(t.dataset.id);
+      render();
+      const button = $(`[data-fk="xadd-${t.dataset.id}"]`);
+      button.scrollIntoView({block:'nearest'});
+      return;
+    }
+    case 'xrm':     curSes().items[i].sets.splice(+t.dataset.s, 1);
+                    if (!sesStats(curSes()).n) delete curSes().until;
+                    break;
     case 'xremove': { const it = curSes().items[i];
                       if (it.sets.length && !confirm(`Убрать «${titleOf(it, BY_ID[it.id])}» из записи вместе с подходами?`)) return;
-                      curSes().items.splice(i, 1); break; }
+                      curSes().items.splice(i, 1);
+                      if (!sesStats(curSes()).n) delete curSes().until;
+                      break; }
     case 'xdetail': { const x = curSes(), r = sesRows(x).find(z => z.id === t.dataset.id), it = r.i >= 0 ? x.items[r.i] : null;
                       return openSheet(r.id, r.tpl || it || {id: r.id}); }
     case 'delses':  if (!confirm('Удалить эту запись из дневника?')) return;
@@ -1849,7 +1905,7 @@ document.addEventListener('click', e => {
     case 'export':  return exportProgram();
     case 'import':  return $('#fImport').click();
     case 'reset':   if (!confirm('Вернуть стартовую программу? Текущая программа будет заменена. Дневник не изменится.')) return;
-                    P = structuredClone(DEFAULT); view = 0; open = null; hiM = null; break;
+                    P = cloneData(DEFAULT); view = 0; open = null; hiM = null; break;
     case 'theme':   return toggleTheme();
     case 'norm':    return openNorm();
     default: return;
@@ -1871,6 +1927,16 @@ document.addEventListener('change', e => {
     const x = curSes();
     if (/^\d{4}-\d{2}-\d{2}$/.test(t.value) && t.value <= today()){ x.date = t.value; wk = weekOf(x.date); } else t.value = x.date;
     renderSoon();
+  }
+  else if (t.id === 'rest'){
+    L.rest = Number(t.value);
+    const x = liveSession();
+    if (x?.until) {
+      if (L.rest) x.until = Date.now() + L.rest * 1000;
+      else delete x.until;
+      renderWorkoutBar();
+    }
+    save();
   }
   else if (t.id === 'fEq'){ fEq = t.value; renderResults(); }
 });
@@ -1896,7 +1962,9 @@ document.addEventListener('keydown', e => {
    11. Экспорт / импорт / тема
    ============================================================ */
 function exportProgram(){
-  const b = new Blob([JSON.stringify({days: P.days, log: L.sessions}, null, 2)], {type: 'application/json'});
+  const json = JSON.stringify({days:P.days, log:L.sessions, goals:L.goals, rest:L.rest}, null, 2);
+  if (window.MuscleMap) return window.MuscleMap.exportJson(json);
+  const b = new Blob([json], {type: 'application/json'});
   const a = document.createElement('a');
   a.href = URL.createObjectURL(b); a.download = 'muscle-map-' + today() + '.json'; a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 1000);
@@ -1905,17 +1973,19 @@ $('#fImport').onchange = e => {
   const f = e.target.files[0]; if (!f) return;
   const r = new FileReader();
   r.onload = () => {
+    e.target.value = '';
     try {
       const d = JSON.parse(r.result);
       if (!valid(d)) throw 0;
-      const lg = Array.isArray(d.log) ? cleanLog({sessions: d.log}) : null;
+      const lg = Array.isArray(d.log) ? cleanLog({...d, sessions: d.log}) : null;
       const takeLog = lg && (!L.sessions.length || confirm(`В файле дневник: ${lg.sessions.length} ${plural(lg.sessions.length, ['запись', 'записи', 'записей'])}. Заменить им текущий дневник?`));
       P = migrate(d); view = P.days[0].items.length ? 0 : 'week'; open = null; hiM = null;
-      if (takeLog){ L = lg; cur = null; }
+      if (takeLog){ if (!d.goals) Object.assign(lg, preferences(L)); L = lg; cur = null; }
+      if (takeLog && liveSession()) return openSes(liveSession().id);
       render();
     } catch (_) { alert('Не похоже на файл программы'); }
-    e.target.value = '';
   };
+  r.onerror = () => { alert('Не удалось прочитать файл'); e.target.value = ''; };
   r.readAsText(f);
 };
 const isDark = () => document.documentElement.dataset.theme ? document.documentElement.dataset.theme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
@@ -1937,11 +2007,20 @@ matchMedia('(prefers-color-scheme: dark)').addEventListener('change', renderTool
 /* при запуске: последний раздел и открытая запись — телефон в зале мог перезагрузить страницу */
 wk = weekOf(today());
 try {
-  if (localStorage.getItem('muscle-map-mode') === 'log') mode = 'log';
+  const savedMode = localStorage.getItem('muscle-map-mode');
+  if (['log','progress'].includes(savedMode)) mode = savedMode;
   const c = localStorage.getItem('muscle-map-cur'), x = c && sesById(c);
   if (mode === 'log' && x){ cur = x.id; wk = weekOf(x.date); }
 } catch (e) {}
-L.sessions = L.sessions.filter(x => x.id === cur || sesStats(x).n);   // пустые записи не храним
+if (liveSession()) { mode = 'log'; cur = liveSession().id; wk = weekOf(liveSession().date); }
+L.sessions = L.sessions.filter(x => x.live || x.id === cur || sesStats(x).n);   // пустые записи не храним
+window.onAndroidBack = () => {
+  if ($('#modal').innerHTML) closeModal();
+  else if (cur) { leaveSes(); hiM = null; render(); window.scrollTo(0,0); }
+  else if (hiM || open) { hiM = null; open = null; render(); }
+  else return false;
+  return true;
+};
 render();
 </script>
 <script>

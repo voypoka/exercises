@@ -1,0 +1,112 @@
+/* Активная тренировка и личные показатели */
+#workoutBar {
+  position: sticky; top: 0; z-index: 20; padding: 8px 12px;
+  background: var(--surface); border-radius: var(--radius-lg);
+  border: 1px solid var(--line); box-shadow: var(--shadow-card);
+}
+.km-live, .km-live-time, .km-rest-select, .km-goal > div:first-child {
+  display:flex; align-items:center; justify-content:space-between; gap:8px;
+}
+.km-live-time { font-size:20px; color:var(--accent-ink); font-variant-numeric:tabular-nums; }
+.km-rest { margin-top:6px; padding:4px 8px; background:var(--accent-soft); color:var(--accent-ink);
+  border-radius:var(--radius-md); font-size:15px; font-variant-numeric:tabular-nums; }
+.km-rest-select { font-size:14px; font-weight:500; }
+.km-rest-select select { appearance:auto; padding:0 10px; height:44px; font-size:16px; }
+.km-dialog { overflow:auto; max-width:460px; padding:20px; gap:16px; }
+.km-dialog > * { flex-shrink:0; }
+.km-dialog .km-picker__titlebar { justify-content:space-between; align-items:center; }
+.km-choice { display:grid; grid-template-columns:1fr auto; align-items:center; gap:4px;
+  background:var(--surface); color:var(--ink); text-align:left; font:inherit; border:1px solid var(--line);
+  padding:14px; border-radius:var(--radius-md); cursor:pointer; }
+.km-choice > svg { grid-area:1/2/3/3; }
+.km-choice span { font-size:13px; color:var(--ink-muted); }
+.km-choice:hover { background:var(--accent-soft); }
+.km-goalform { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px; }
+.km-field input { box-sizing:border-box; }
+.km-goalform input { font-size:18px; height:44px; background:var(--surface-sunken); padding:8px; border-radius:8px; }
+.km-summary-stats .km-stat { min-width:0; flex:1; }
+.km-summary-stats .km-stat__value { font-size:clamp(20px,5.6vw,26px); line-height:1.2; overflow-wrap:anywhere; }
+.km-tab__short { display:none; }
+.km-tab__title, .km-tab__short { overflow:hidden; text-overflow:ellipsis; }
+.km-goalform p, .km-goalform button { grid-column:1/-1; }
+[role="alert"] { color:var(--bad); padding:8px; margin:0; }
+.km-goal { background:var(--accent-soft); color:var(--accent-ink); border-radius:12px;
+  padding:4px 10px 10px; font-size:14px; }
+.km-goal > button:only-child { margin:-4px -10px -10px; color:var(--accent-ink); }
+.km-goal .km-btn { padding:0 8px; }
+.km-progress :is(#stats,#loadPanel,.km-screen__map) { display:none; }
+.km-progress .km-screen__grid { display:block; }
+.km-progress #list { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(345px,100%),1fr)); gap:14px; }
+#list { scroll-margin-top:135px; }
+.km-ex__actions, .km-row { flex-wrap:wrap; }
+.km-ex__title, .km-sescard__title, .km-ex__note, .km-dialog, .km-result__name { overflow-wrap:anywhere; }
+.km-btn, .km-stepper__btn, .km-choice { touch-action:manipulation; }
+.km-btn:active:not(:disabled), .km-choice:active { transform:scale(.98); }
+.km-sets { grid-template-columns:20px minmax(0,1.15fr) 8px minmax(0,1fr) 38px; gap:6px 3px; }
+.km-sets .km-stepper { height:46px; padding:1px; gap:0; }
+.km-sets .km-stepper__btn { height:44px; width:clamp(28px,9vw,36px); }
+.km-sets .km-stepper__input { width:100% !important; height:42px; }
+.km-sets .km-btn--icon { width:100%; height:44px; }
+.km-sets__n { justify-self:center; }
+.km-ex--log .km-btn--block { white-space:normal; padding:0 8px; min-height:46px; height:auto; line-height:1.2; }
+.km-ex--log .km-settable__hint { white-space:nowrap; }
+.km-ex--log .km-ex__foot { justify-content:center; }
+.km-screen--focus .km-ex__foot .km-btn { color:var(--ink-muted); }
+.km-tab { max-width:100%; }
+.km-tab > span:not([class]) { overflow:hidden; text-overflow:ellipsis; }
+@media (max-width:760px) {
+  :root { --control-md:44px; --control-sm:44px; --thumb-md:50px; }
+  .km-screen { padding:max(12px,env(safe-area-inset-top)) 12px max(16px,env(safe-area-inset-bottom)); gap:12px; }
+  .km-screen__top { gap:8px; }
+  .km-screen__brand { width:100%; }
+  .km-screen__title { text-align:center; }
+  .km-nav { justify-content:space-between; margin:4px 0 0; }
+  .km-nav__item { padding:0 5px; font-size:14px; gap:5px; }
+  .km-nav__item::after { left:5px !important; right:5px !important; }
+  .km-stat { padding:8px 10px; border-radius:12px; }
+  .km-stat__value { font-size:26px; line-height:28px; }
+  .km-stat__label { font-size:12px; line-height:15px; }
+  .km-tab__meta, .km-tab__n, .km-tab__title { display:none; }
+  .km-tab__short { display:block; }
+  .km-tab { padding:0 3px; flex:1 0 64px; min-width:0; justify-content:center; font-size:13px; }
+  .km-screen__bar { display:contents; }
+  #tools { order:1; justify-content:center; }
+  .km-foot { order:2; margin-top:0; }
+  #tools .km-btn { padding:0 9px; }
+  #tools .km-btn:not(.km-btn--icon) svg { display:none; }
+  .km-screen__map { order:0; }
+  .km-screen--focus:has(#workoutBar:not([hidden])) :is(.km-screen__title,#tabs) { display:none; }
+  .km-screen--focus .km-seshead { padding:12px; }
+  .km-screen--focus .km-hint { font-size:13px; }
+  .km-ex__top { column-gap:9px; }
+  .km-dayhead { margin:6px 0; }
+  .km-scrim { align-items:flex-end; padding:0; }
+  .km-picker { max-height:94vh; max-height:94dvh; border-radius:22px 22px 0 0; padding-bottom:env(safe-area-inset-bottom); }
+  .km-dialog { padding-bottom:max(20px,env(safe-area-inset-bottom)); }
+  .km-picker__head { padding:14px; gap:8px; }
+  .km-result { padding:8px 4px; gap:8px; }
+  .km-result .km-btn { padding:0 8px; }
+  .km-picker__filters > * { flex-shrink:0; }
+  .km-picker__filters .km-chip { height:42px; }
+  .km-field input, .km-search__input { font-size:16px; }
+  .km-progress #list { grid-template-columns: minmax(0,1fr); }
+}
+@media (max-width:374px) {
+  .km-nav__item svg { display:none; }
+  .km-rest { font-size:13px; gap:4px; padding:2px 6px; }
+  .km-rest .km-btn { padding:0 5px; }
+  .km-ex--log { padding:10px; }
+  .km-sets { grid-template-columns:16px minmax(0,1.2fr) 0 minmax(0,1fr) 32px; }
+  .km-sets__x { visibility:hidden; }
+  .km-sets__n { font-size:12px; }
+  .km-sets .km-stepper__btn { width:26px; }
+  .km-sets .km-stepper__input { font-size:15px; }
+  .km-btn--block { font-size:14px; }
+  .km-goal { font-size:13px; }
+  .km-stat { padding:8px 6px; }
+  #tools .km-btn { padding:0 6px; }
+}
+@media (max-height:520px) {
+  .km-picker__sub,.km-picker__foot { display:none; }
+  .km-picker__head { padding:6px 12px; }
+}
