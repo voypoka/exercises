@@ -1326,7 +1326,7 @@ function dayHead(di){
       <label class="km-dayhead__name"><input class="km-dayhead__input" value="${esc(d.name)}" aria-label="Название тренировки" data-rename="${di}" data-fk="dayname-${di}">${icon('pencil', 16, 'km-dayhead__pen')}</label>
       <div class="km-dayhead__meta">${nEx(d.items.length)}</div>
     </div>
-    ${d.items.length ? btn('Без сети',{size:'sm',ic:'download',attrs:`data-act="pack" data-d="${di}"`}) : ''}</div>`;
+    ${d.items.length ? btn('Видео без сети',{size:'sm',ic:'download',attrs:`data-act="offline-videos" data-d="${di}"`}) : ''}</div>`;
 }
 function dayList(di){
   const d = P.days[di];
@@ -1889,6 +1889,7 @@ document.addEventListener('click', e => {
       break;
     }
     case 'photos': return showPhotoPack();
+    case 'offline-videos': return showOfflineVideos(d);
     case 'pack': return guidePack(d);
     case 'copies': return showCopies();
     case 'choose': return chooseWorkout();

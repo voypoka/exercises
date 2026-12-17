@@ -243,3 +243,7 @@ progress {accent-color:var(--accent);width:100%}
   .brandline img {width:36px;height:36px}
   #tools .km-btn {width:40px}
 }
+
+.km-offline-video {display:flex;align-items:center;justify-content:space-between;gap:8px;
+  padding-block:8px;border-block-end:1px solid var(--line)}
+.km-offline-video .km-btn {flex-shrink:0}

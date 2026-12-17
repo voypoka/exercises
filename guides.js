@@ -72,26 +72,107 @@ async function guidePack(di){
     }
   };
 }
+const savedVideoKey = id => 'video:' + id;
+
+async function showOfflineVideos(di){
+  const day = P.days[di];
+  const ids = [...new Set(day.items.map(it=>it.id))];
+  showDialog('Видео без сети',`<b>${esc(day.name)}</b>
+    <div id="videoCoverage" role="status">Проверяю видео…</div>
+    <div id="videoList" class="km-stack"></div>
+    ${btn('Скачать схемы движения',{ic:'download',attrs:`data-act="pack" data-d="${di}"`})}`);
+  const list = $('#videoList'), status = $('#videoCoverage');
+  let saved = new Set();
+  try {
+    saved = new Set(await transaction('guides','readonly',store =>
+      store.getAllKeys(IDBKeyRange.bound('video:', 'video:~'))));
+  } catch {}
+  if (!list.isConnected) return;
+  const ready = ids.filter(id=>FILMS.has(id) || saved.has(savedVideoKey(id))).length;
+  status.textContent = `Видео доступны без интернета · ${ready} из ${ids.length}`;
+  for (const id of ids) {
+    const title = titleOf(day.items.find(it=>it.id===id), BY_ID[id]);
+    const row = document.createElement('div');
+    row.className = 'km-offline-video';
+    const label = FILMS.has(id) ? `Встроено · ${HIGH_RATE.has(id)?60:30} кадров/с`
+      : saved.has(savedVideoKey(id)) ? 'MP4 сохранён' : 'Видео пока нет';
+    row.innerHTML = `<div><b>${esc(title)}</b><div class="km-muted">${label}</div></div>`;
+    if (!FILMS.has(id)) {
+      const field = document.createElement('input');
+      field.type = 'file';
+      field.accept = 'video/mp4,.mp4';
+      field.hidden = true;
+      field.onchange = async()=>{
+        const file = field.files[0];
+        if (!file) return;
+        const feedback = row.querySelector('.km-muted');
+        feedback.textContent = 'Проверяю и сохраняю файл…';
+        try {
+          await saveOfflineVideo(id,file);
+          if (list.isConnected) showOfflineVideos(di);
+        } catch {
+          feedback.textContent = 'Не удалось сохранить. Нужен воспроизводимый MP4 до 100 МБ и свободное место.';
+        }
+        field.value = '';
+      };
+      row.insertAdjacentHTML('beforeend',btn(saved.has(savedVideoKey(id))?'Заменить':'Добавить MP4',{size:'sm',ic:'upload'}));
+      row.querySelector('button').onclick = ()=>field.click();
+      row.append(field);
+    }
+    list.append(row);
+  }
+}
+
+async function saveOfflineVideo(id,file){
+  if (!file.size || file.size > 100 * 1024 * 1024) throw Error('Invalid size');
+  const blob = file.slice(0,file.size,'video/mp4');
+  const video = document.createElement('video');
+  const url = URL.createObjectURL(blob);
+  try {
+    await new Promise((resolve,reject)=>{
+      const timeout = setTimeout(()=>reject(Error('Video timed out')),10000);
+      video.onloadeddata = ()=>{
+        clearTimeout(timeout);
+        if (video.videoWidth > 0 && Number.isFinite(video.duration)) resolve();
+        else reject(Error('Invalid video'));
+      };
+      video.onerror = ()=>{clearTimeout(timeout);reject(Error('Unsupported video'));};
+      video.src = url;
+      video.load();
+    });
+    await transaction('guides','readwrite',store=>store.put(blob,savedVideoKey(id)));
+  } finally {
+    video.removeAttribute('src');
+    video.load();
+    URL.revokeObjectURL(url);
+  }
+}
 async function playAnim(id, fallback=false){
   const im = $('#exImg'), bar = $('#animBar');
   if (!im || !bar) return;
   releaseMedia();
-  const film = FILMS.has(id) && !fallback;
   bar.textContent = 'Загрузка…';
+  let savedVideo;
+  if (!fallback && !FILMS.has(id)) {
+    try {savedVideo = await transaction('guides','readonly',store=>store.get(savedVideoKey(id)));} catch {}
+  }
+  if (!im.isConnected) return;
+  const film = !fallback && (FILMS.has(id) || !!savedVideo);
   const player = document.createElement(film?'video':'img');
   player.id = 'exImg';
   player.setAttribute('aria-label',im.getAttribute('aria-label') || im.alt);
   if (film) {
     player.muted = player.loop = player.playsInline = true;
-    player.poster = 'media/'+id+'.jpg';
+    if (!savedVideo) player.poster = 'media/'+id+'.jpg';
     player.controls = true;
   }
   im.replaceWith(player);
   $('#gymCredit').hidden = film || !!BY_ID[id].photo;
-  $('#filmCredit').hidden = !film;
+  $('#filmCredit').hidden = !film || !!savedVideo;
   try {
     let source, saved = true;
-    if (film){
+    if (savedVideo) source = savedVideo;
+    else if (film){
       const path = 'media/'+id+'.mp4';
       // WebView APK assets do not support HTTP range requests.
       if (location.protocol==='file:') source = path;
@@ -111,7 +192,7 @@ async function playAnim(id, fallback=false){
       if(!matchMedia('(prefers-reduced-motion: reduce)').matches){
         try {await player.play()} catch(err){if(err.name!=='NotAllowedError') throw err}
       }
-      bar.innerHTML = `<span class="km-muted">720p · ${HIGH_RATE.has(id)?60:30} кадр/с · без сети</span>` +
+      bar.innerHTML = (savedVideo ? '<span class="km-muted">Сохранённое видео · без сети</span>' : `<span class="km-muted">720p · ${HIGH_RATE.has(id)?60:30} кадр/с · без сети</span>`) +
         btn('× 0,5',{v:'ghost',size:'sm',attrs:'id="speed" aria-label="Замедлить вдвое" aria-pressed="false"'});
       const speed = bar.querySelector('#speed');
       speed.onclick = ()=>{

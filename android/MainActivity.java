@@ -106,8 +106,10 @@ public final class MainActivity extends Activity {
                 if (chooser != null) chooser.onReceiveValue(null);
                 chooser = callback;
                 Intent intent = new Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE)
-                        .setType("*/*").putExtra(Intent.EXTRA_MIME_TYPES,
-                            new String[]{"application/json", "text/plain", "application/octet-stream"});
+                        .setType(java.util.Arrays.stream(params.getAcceptTypes()).anyMatch(type -> type.equals("video/mp4") || type.equals(".mp4"))
+                            ? "video/mp4" : "*/*");
+                if ("*/*".equals(intent.getType())) intent.putExtra(Intent.EXTRA_MIME_TYPES,
+                    new String[]{"application/json", "text/plain", "application/octet-stream"});
                 startActivityForResult(intent, IMPORT);
                 return true;
             }
