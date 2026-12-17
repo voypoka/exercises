@@ -29,7 +29,7 @@ try {
     Copy-Item -Recurse -LiteralPath "$PSScriptRoot\res" -Destination res
     Copy-Item -LiteralPath "$PSScriptRoot\AndroidManifest.xml" -Destination AndroidManifest.xml
     Invoke-BuildTool "$tools\aapt2.exe" compile --dir res -o res.zip
-    Invoke-BuildTool "$tools\aapt2.exe" link -I $androidJar --manifest AndroidManifest.xml -o base.apk res.zip
+    Invoke-BuildTool "$tools\aapt2.exe" link -I $androidJar --manifest AndroidManifest.xml --java generated -o base.apk res.zip
     # aapt2 on Windows can embed backslashes in nested asset names.
     $zip = [IO.Compression.ZipFile]::Open("$work\base.apk", 'Update')
     try {
@@ -38,7 +38,7 @@ try {
             [IO.Compression.ZipFileExtensions]::CreateEntryFromFile($zip, $asset.FullName, $entry) | Out-Null
         }
     } finally { $zip.Dispose() }
-    Invoke-BuildTool "$Jdk\bin\javac.exe" -encoding UTF-8 -source 8 -target 8 -bootclasspath "$androidJar;$tools\core-lambda-stubs.jar" -d classes "$PSScriptRoot\MainActivity.java"
+    Invoke-BuildTool "$Jdk\bin\javac.exe" -encoding UTF-8 -source 8 -target 8 -bootclasspath "$androidJar;$tools\core-lambda-stubs.jar" -d classes "$PSScriptRoot\MainActivity.java" "$PSScriptRoot\RestAlarm.java" generated\com\voypoka\musclemap\R.java
     Invoke-BuildTool "$Jdk\bin\jar.exe" cf app.jar -C classes .
     Invoke-BuildTool "$Jdk\bin\java.exe" -cp "$tools\lib\d8.jar" com.android.tools.r8.D8 --min-api 26 --lib $androidJar app.jar
     Invoke-BuildTool "$tools\aapt.exe" add base.apk classes.dex

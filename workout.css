@@ -50,7 +50,11 @@
 .km-sets__n { justify-self:center; }
 .km-ex--log .km-btn--block { white-space:normal; padding:0 8px; min-height:46px; height:auto; line-height:1.2; }
 .km-ex--log .km-settable__hint { white-space:nowrap; }
-.km-ex--log .km-ex__foot { justify-content:center; }
+.km-ex--log .km-ex__foot { justify-content:space-between; flex-wrap:wrap; }
+.km-anim > a { text-align:center; font-size:12px; }
+.km-anim { height:auto; aspect-ratio:auto; }
+.km-detail__top .km-anim img { width:100%; height:auto; aspect-ratio:1; }
+.km-guide-link { margin-top:12px; white-space:normal; text-align:center; line-height:1.25; }
 .km-screen--focus .km-ex__foot .km-btn { color:var(--ink-muted); }
 .km-tab { max-width:100%; }
 .km-tab > span:not([class]) { overflow:hidden; text-overflow:ellipsis; }

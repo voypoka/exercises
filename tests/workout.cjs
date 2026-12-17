@@ -126,6 +126,74 @@ const fs = require('node:fs/promises');
         .map(h => progression(h,goal).next);
     });
     assert.deepEqual(results,[null,null,null,52.5,null,null]);
+    // Exercise the same lifecycle with an Android bridge, including missed UI ticks.
+    await page.evaluate(() => {
+      window.alertEvents = [];
+      window.MuscleMap = {
+        restStatus: () => 'inexact',
+        configureAlerts: auto => alertEvents.push(['setup',auto]),
+        setRest: until => alertEvents.push(['schedule',until]),
+        restElapsed: until => alertEvents.push(['elapsed',until])
+      };
+    });
+    const events = () => page.evaluate(() => window.alertEvents);
+    await act('choose');
+    await act('alerts');
+    await act('begin');
+    await act('xadd');
+    const end = (await log()).sessions[4].until;
+    await act('extend');
+    await act('skip');
+    assert.deepEqual(await events(), [['setup',false],['schedule',0],['setup',true],
+      ['schedule',end],['schedule',end+15000],['schedule',0]]);
+    await act('xadd');
+    await el('#rest').selectOption('0');
+    assert.deepEqual((await events()).at(-1),['schedule',0]);
+    await el('#rest').selectOption('30');
+    await act('xadd');
+    const expiry = (await log()).sessions[4].until;
+    await page.clock.fastForward(31000);
+    assert.deepEqual((await events()).filter(([k])=>k==='elapsed'),[['elapsed',expiry]]);
+    await act('xadd');
+    await act('finish');
+    assert.deepEqual((await events()).at(-1),['schedule',0]);
+    // HTTPS is the Android app origin. Exercise the successful and offline paths.
+    const app = 'https://appassets.androidplatform.net/';
+    const files = ['index.html','workout.js','workout.css','data/body.js','data/exercises.js'];
+    await page.route(app + '**', route => {
+      const file = route.request().url().slice(app.length);
+      return files.includes(file) || /^fonts\/[\w-]+\.ttf$/.test(file)
+        ? route.fulfill({path:path.resolve(__dirname,'..',file)}) : route.abort();
+    });
+    let offline = false;
+    await page.route('https://raw.githubusercontent.com/**', route => offline ? route.abort() :
+      route.fulfill({contentType:'image/gif',body:Buffer.from('R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw==','base64')}));
+    await page.goto(app + 'index.html');
+    assert.equal(await page.evaluate(() => DEFAULT.days.flatMap(d => d.items)
+      .filter(it => /^[\w-]{11}$/.test(GUIDE_VIDEOS[it.id])).length),18);
+    await act('toggle');
+    await act('detail');
+    await el('[data-act=animstop]').waitFor();
+    assert.match(await el('#exImg').getAttribute('src'),/videos\/0314-ns0SIbU\.gif$/);
+    assert.equal(await el('.km-guide-link').getAttribute('href'),'https://www.youtube.com/watch?v=fB2oVB4XeI8');
+    await act('animstop');
+    await act('animplay');
+    await el('[data-act=animstop]').waitFor();
+    await act('close');
+    offline = true;
+    await click('[data-act=toggle][data-i="1"]');
+    await act('detail');
+    await el('.km-anim__status--err').waitFor();
+    assert.ok(await page.locator('.km-steps li').count());
+    offline = false;
+    await act('animplay');
+    await el('[data-act=animstop]').waitFor();
+    await act('close');
+    await act('choose');
+    await act('begin');
+    await click('.km-ex__foot [data-act=xdetail]');
+    await el('[data-act=animstop]').waitFor();
+    await checkLayout('guide');
     assert.deepEqual(errors,[]);
     console.log('Workout, timer, progress, layout, export, import and free session passed');
   } finally { await browser.close(); }

@@ -887,7 +887,8 @@ const metaOf = ex => {
   const m = mainMuscle(ex);
   return (m ? RU[m] : (BODY_PART[ex.b] || ex.b)) + ' · ' + (EQUIPMENT[ex.e] || ex.e);
 };
-const stepsOf = ex => (ex.ru || []).filter(s => !/^Повторите/.test(s));
+const stepsOf = ex => (ex.ru || []).filter(s => !/^Повторите/.test(s)).map((s, i) =>
+  ex.id === '0314' && i === 0 ? 'Установите нужный угол наклона скамьи.' : s);
 
 /* ============================================================
    3. Программа: только упражнения — подходы, вес и повторы пишутся в дневник
@@ -1390,7 +1391,7 @@ function exItem(di, ii){
         <label class="km-field"><span>Заметка</span><input value="${esc(it.note || '')}" placeholder="наклон, сиденье, хват…" data-edit="note" data-d="${di}" data-i="${ii}" data-fk="note-${k}"></label>
       </div>
       <div class="km-ex__actions">
-        ${btn('Как выполнять', {size: 'sm', ic: 'play', attrs: `data-act="detail" data-d="${di}" data-i="${ii}" data-fk="detail-${k}"`})}
+        ${btn('Показать технику', {size: 'sm', ic: 'play', attrs: `data-act="detail" data-d="${di}" data-i="${ii}" data-fk="detail-${k}"`})}
         ${btn('Убрать из тренировки', {v: 'danger', size: 'sm', ic: 'trash', attrs: `data-act="remove" data-d="${di}" data-i="${ii}"`})}
       </div></div>`;
   }
@@ -1501,7 +1502,10 @@ function logItem(x, r){
     ${x.live ? goalLine(k, x) : ''}
     ${rowsH}
     ${btn('Добавить подход' + addHint, {ic: 'plus', block: true, attrs: `data-act="xadd" data-id="${r.id}" data-fk="xadd-${k}"`})}
-    ${r.tpl ? '' : `<div class="km-ex__foot"><span></span>${btn('Убрать из записи', {v: 'danger', size: 'sm', ic: 'trash', attrs: `data-act="xremove" data-i="${r.i}"`})}</div>`}
+    <div class="km-ex__foot">
+      ${btn('Техника', {size:'sm', ic:'play', attrs:`data-act="xdetail" data-id="${r.id}"`})}
+      ${r.tpl ? '' : btn('Убрать из записи', {v: 'danger', size: 'sm', ic: 'trash', attrs: `data-act="xremove" data-i="${r.i}"`})}
+    </div>
   </article>`;
 }
 
@@ -1699,6 +1703,21 @@ function addExercise(id){
 }
 
 /* ---------- лист «Как выполнять»: анимация, шаги, мышцы ---------- */
+// Русскоязычные разборы вариантов упражнений из каталога «Твой Тренер».
+// https://tvoytrener.com/navigacia.php?razdel=3
+const GUIDE_VIDEOS = {
+  '0314':'fB2oVB4XeI8', '0596':'eOxRFx8LBng', '0070':'QDzbUatc4dg', '2963':'VdjYlLiG-E8',
+  '0200':'9SgByYWcQLo', '0318':'Tfmw_qKdor0', '0311':'WnI2hZJ0d9w', '0652':'-VaMVXrq8vw',
+  '0292':'h6PepoJlRmg', '0233':'We1g2CnoVOY', '0150':'9e77z6YzBx0', '0405':'jCA_CTIET80',
+  '0126':'v0Tc-thEsbk', '0489':'b5xKWsrAjxM', '0770':'KGNdpaG7BvM', '0336':'rX4UI71ySxE',
+  '1463':'tjLlHGjfvTk', '0417':'JLisrBFGSdg'
+};
+function videoGuide(ex) {
+  const video = GUIDE_VIDEOS[ex.id];
+  const path = video ? 'watch?v=' + video : 'results?search_query=' + encodeURIComponent(ex.n + ' техника выполнения');
+  return `<a class="km-btn km-btn--secondary km-guide-link" target="${window.MuscleMap ? '_self' : '_blank'}"
+    rel="noopener noreferrer" href="https://www.youtube.com/${path}">${icon('play',18)}${video ? 'Видеоурок на YouTube' : 'Найти видео на YouTube'}</a>`;
+}
 /** it — упражнение из программы или записи; без него — просмотр из поиска */
 function openSheet(id, it){
   const ex = BY_ID[id], fromPicker = !it;
@@ -1713,9 +1732,13 @@ function openSheet(id, it){
       ${btn('', {v: 'ghost', ic: 'close', attrs: 'aria-label="Закрыть" data-act="close" data-fk="sheet-close"'})}</div>
     <div class="km-sheet__body"><div class="km-detail">
       <div class="km-detail__top">
-        <figure class="km-anim"><img id="exImg" src="${img(ex)}" alt="Как выполнять: ${esc(title)}" width="180" height="180"><figcaption class="km-anim__bar" id="animBar"></figcaption></figure>
+        <figure class="km-anim"><img id="exImg" src="${muscleThumb(ex)}" alt="Как выполнять: ${esc(title)}" width="180" height="180">
+          <figcaption class="km-anim__bar" id="animBar" aria-live="polite"></figcaption>
+          <a class="km-muted" href="https://gymvisual.com/" target="_blank" rel="noopener noreferrer">© Gym visual — https://gymvisual.com/</a>
+        </figure>
         <div class="km-detail__head"><h3 class="km-detail__title">${esc(title)}</h3>
           <div class="km-detail__orig">${esc(ex.n)}</div>
+          ${videoGuide(ex)}
           <div class="km-detail__chips">${chips.map(([l, t]) => `<span class="km-chip km-chip--${t}">${esc(l)}</span>`).join('')}</div>
           ${fromPicker ? `<div class="km-sheet__add">${btn(added ? 'Уже в тренировке' : 'Добавить в «' + esc(pickName()) + '»', {v: added ? 'ghost' : 'primary', size: 'sm', ic: added ? 'check' : 'plus', disabled: added, attrs: `data-act="add" data-id="${id}"`})}</div>` : ''}
         </div>
@@ -1735,23 +1758,29 @@ function openSheet(id, it){
 function playAnim(id){
   const ex = BY_ID[id], im = $('#exImg'), bar = $('#animBar');
   if (!im) return;
-  if (!LOCAL_ASSETS){ bar.textContent = 'Техника описана ниже.'; return; }
   bar.innerHTML = `<span class="km-anim__status">${icon('play', 14)}Загружаю анимацию…</span>`;
   const g = new Image();
+  g.referrerPolicy = 'no-referrer';
+  const timeout = setTimeout(() => g.onerror?.(), 15000);
   g.onload = () => {
+    clearTimeout(timeout);
     if ($('#exImg') !== im) return;          // окно уже закрыли или открыли другое
-    im.src = g.src;
+    g.id = im.id;
+    g.alt = im.alt;
+    im.replaceWith(g);
     bar.innerHTML = btn('Остановить', {v: 'ghost', size: 'sm', ic: 'pause', attrs: `data-act="animstop" data-id="${id}" data-fk="anim"`});
   };
   g.onerror = () => {
+    clearTimeout(timeout);
+    g.onload = g.onerror = null;
     if ($('#exImg') !== im) return;
-    bar.innerHTML = `<span class="km-anim__status km-anim__status--err">Анимация не загрузилась — нужен интернет.</span>` +
+    bar.innerHTML = `<span class="km-anim__status km-anim__status--err">Показ движения недоступен. Пошаговая инструкция ниже.</span>` +
       btn('Ещё раз', {v: 'ghost', size: 'sm', ic: 'reset', attrs: `data-act="animplay" data-id="${id}" data-fk="anim"`});
   };
   g.src = gif(ex);
 }
 function stopAnim(id){
-  $('#exImg').src = img(BY_ID[id]);
+  $('#exImg').src = muscleThumb(BY_ID[id]);
   $('#animBar').innerHTML = btn('Показать анимацию', {size: 'sm', ic: 'play', attrs: `data-act="animplay" data-id="${id}" data-fk="anim"`});
 }
 function exLoadRow(g, v, role, n){
@@ -1780,6 +1809,7 @@ function newSession(di){
     items: d ? d.items.map(it => ({...it, sets:[]})) : []};
   L.sessions.push(x);
   openSes(x.id);
+  if (live && L.rest) window.MuscleMap?.configureAlerts(true);
   if (!d) openPicker('x');
 }
 /** Записать подход упражнения id в открытую запись */
@@ -1852,6 +1882,7 @@ document.addEventListener('click', e => {
   const itemsOf = () => t.dataset.d === 'x' ? curSes().items : P.days[d].items;
   switch (t.dataset.act){
     case 'choose': return chooseWorkout();
+    case 'alerts': return window.MuscleMap?.configureAlerts(false);
     case 'begin': closeModal(); wk = weekOf(today()); return newSession(t.dataset.d === 'free' ? null : d);
     case 'finish': return finishWorkout();
     case 'template': return saveTemplate(t.dataset.id);
@@ -1930,7 +1961,9 @@ document.addEventListener('change', e => {
   }
   else if (t.id === 'rest'){
     L.rest = Number(t.value);
+    window.updateRestStatus();
     const x = liveSession();
+    if (x && L.rest) window.MuscleMap?.configureAlerts(true);
     if (x?.until) {
       if (L.rest) x.until = Date.now() + L.rest * 1000;
       else delete x.until;

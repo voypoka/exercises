@@ -117,8 +117,36 @@ function showProgress() {
 function restSelect() {
   return `<label class="km-rest-select">Отдых между подходами
     <select class="km-select" id="rest">${REST_OPTIONS.map(n =>
-      `<option value="${n}" ${n === L.rest ? 'selected' : ''}>${n ? clockText(n) : 'Выкл.'}</option>`).join('')}</select></label>`;
+      `<option value="${n}" ${n === L.rest ? 'selected' : ''}>${n ? clockText(n) : 'Выкл.'}</option>`).join('')}</select></label>
+    ${window.MuscleMap?.restStatus ? '<div id="restAlerts">' + restControl() + '</div>' : ''}`;
 }
+
+function restControl() {
+  if (!L.rest) return '';
+  const labels = {
+    blocked:'Включить уведомления об отдыхе',
+    disabled:'Включить сигнал таймера',
+    inexact:'Разрешить точный таймер',
+    quiet:'Проверить звук и вибрацию',
+    ready:'Настроить звук и вибрацию'
+  };
+  const status = window.MuscleMap.restStatus();
+  return btn(labels[status], {ic:'timer', size:'sm', block:true, v:status === 'ready' ? 'ghost' : 'secondary',
+    attrs:'data-act="alerts"'}) +
+    (status === 'inexact' ? '<p class="km-muted">При блокировке экрана сигнал может запоздать.</p>' : '');
+}
+
+window.updateRestStatus = () => {
+  if ($('#restAlerts')) $('#restAlerts').innerHTML = restControl();
+};
+
+window.resumeWorkout = () => {
+  const active = liveSession();
+  if (!active) return;
+  closeModal();
+  openSes(active.id);
+  window.scrollTo(0,0);
+};
 function chooseWorkout() {
   const options = P.days.map((d,i) => !d.items.length ? '' :
     `<button class="km-choice" data-act="begin" data-d="${i}"><strong>${esc(d.name)}</strong>
@@ -171,9 +199,16 @@ function saveTemplate(id) {
 }
 
 let ticker;
+let nativeDeadline;
 function renderWorkoutBar() {
   clearInterval(ticker);
   const x = liveSession(), host = $('#workoutBar');
+  const deadline = x?.until || 0;
+  if (window.MuscleMap?.setRest && nativeDeadline !== deadline) {
+    // Never re-arm a timer that expired while the WebView was suspended.
+    if (!deadline || deadline > Date.now()) window.MuscleMap.setRest(deadline);
+    nativeDeadline = deadline;
+  }
   host.hidden = !x;
   if (!x) { host.innerHTML = ''; return; }
   const editing = x.id === cur;
@@ -189,7 +224,8 @@ function renderWorkoutBar() {
     if (!x.until) return;
     const left = Math.ceil((x.until - Date.now())/1000);
     if (left > 0) { $('#remaining').textContent = 'Отдых ' + clockText(left); return; }
-    if (Date.now() - x.until < 5000) navigator.vibrate?.([180,80,180]);
+    if (window.MuscleMap?.restElapsed) window.MuscleMap.restElapsed(x.until);
+    else if (Date.now() - x.until < 5000) navigator.vibrate?.([180,80,180]);
     delete x.until;
     save();
     $('.km-rest').innerHTML = '<strong role="status">Отдых закончен</strong>' +

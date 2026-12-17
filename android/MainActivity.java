@@ -5,6 +5,8 @@ import android.content.Intent;
 import android.graphics.Color;
 import android.net.Uri;
 import android.os.Bundle;
+import android.os.Build;
+import android.provider.Settings;
 import android.view.View;
 import android.view.WindowInsets;
 import android.webkit.*;
@@ -21,9 +23,11 @@ public final class MainActivity extends Activity {
     private WebView web;
     private ValueCallback<Uri[]> chooser;
     private String pendingExport;
+    private static final int POST = 12;
 
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);
+        RestAlarm.createChannel(this);
         web = new WebView(this);
         android.widget.FrameLayout frame = new android.widget.FrameLayout(this);
         frame.addView(web);
@@ -44,6 +48,9 @@ public final class MainActivity extends Activity {
         settings.setDomStorageEnabled(true);
         settings.setAllowFileAccess(false);
         settings.setAllowContentAccess(false);
+        // Reuse a previously viewed guide when the gym has no connection.
+        // Local app files are always served by shouldInterceptRequest.
+        settings.setCacheMode(WebSettings.LOAD_CACHE_ELSE_NETWORK);
         settings.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);
         web.setWebViewClient(new WebViewClient() {
             @Override public WebResourceResponse shouldInterceptRequest(WebView view, WebResourceRequest request) {
@@ -96,7 +103,7 @@ public final class MainActivity extends Activity {
                 return true;
             }
         });
-        web.addJavascriptInterface(new ExportBridge(), "MuscleMap");
+        web.addJavascriptInterface(new AppBridge(), "MuscleMap");
         web.loadUrl(ORIGIN + "index.html");
     }
 
@@ -104,7 +111,73 @@ public final class MainActivity extends Activity {
         Toast.makeText(this, text, Toast.LENGTH_SHORT).show();
     }
 
-    public final class ExportBridge {
+    @Override protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        if (RestAlarm.OPEN.equals(intent.getAction()))
+            web.evaluateJavascript("window.resumeWorkout?.()", null);
+    }
+
+    @Override protected void onResume() {
+        super.onResume();
+        RestAlarm.restore(this);
+        web.evaluateJavascript("window.updateRestStatus?.()", null);
+    }
+
+    private void openSettings(Intent intent) {
+        try {
+            startActivity(intent);
+        } catch (android.content.ActivityNotFoundException e) {
+            message("Открой настройки приложения в Android");
+        }
+    }
+
+    private void configureRest(boolean automatic) {
+        String status = RestAlarm.status(this);
+        if ("blocked".equals(status) && Build.VERSION.SDK_INT >= 33
+                && !RestAlarm.prefs(this).getBoolean("askedPost", false)) {
+            RestAlarm.prefs(this).edit().putBoolean("askedPost", true).apply();
+            requestPermissions(new String[]{android.Manifest.permission.POST_NOTIFICATIONS}, POST);
+        } else if ("inexact".equals(status)) {
+            if (automatic && RestAlarm.prefs(this).getBoolean("askedExact", false)) return;
+            RestAlarm.prefs(this).edit().putBoolean("askedExact", true).apply();
+            new android.app.AlertDialog.Builder(this)
+                    .setTitle("Точный таймер отдыха")
+                    .setMessage("Чтобы сигнал приходил вовремя при заблокированном экране, разреши приложению задавать будильники и напоминания. Без разрешения Android может задержать уведомление.")
+                    .setPositiveButton("Открыть настройки", (d, w) -> openSettings(
+                            new Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM,
+                                    Uri.parse("package:" + getPackageName()))))
+                    .setNegativeButton("Позже", null).show();
+        } else if (!automatic) {
+            Intent settings = new Intent("blocked".equals(status)
+                    ? Settings.ACTION_APP_NOTIFICATION_SETTINGS : Settings.ACTION_CHANNEL_NOTIFICATION_SETTINGS);
+            settings.putExtra(Settings.EXTRA_APP_PACKAGE, getPackageName());
+            settings.putExtra(Settings.EXTRA_CHANNEL_ID, RestAlarm.CHANNEL);
+            openSettings(settings);
+        }
+    }
+
+    @Override public void onRequestPermissionsResult(int code, String[] permissions, int[] results) {
+        super.onRequestPermissionsResult(code, permissions, results);
+        if (code != POST) return;
+        web.evaluateJavascript("window.updateRestStatus?.()", null);
+        if (results.length > 0 && results[0] == android.content.pm.PackageManager.PERMISSION_GRANTED)
+            configureRest(true);
+    }
+
+    public final class AppBridge {
+        @JavascriptInterface public String restStatus() {
+            return RestAlarm.status(MainActivity.this);
+        }
+        @JavascriptInterface public void configureAlerts(boolean automatic) {
+            runOnUiThread(() -> configureRest(automatic));
+        }
+        @JavascriptInterface public void setRest(long until) {
+            runOnUiThread(() -> RestAlarm.schedule(MainActivity.this, until));
+        }
+        @JavascriptInterface public void restElapsed(long until) {
+            runOnUiThread(() -> RestAlarm.finish(MainActivity.this, until));
+        }
+
         @JavascriptInterface public void exportJson(String json) {
             runOnUiThread(() -> {
                 if (pendingExport != null) return;
