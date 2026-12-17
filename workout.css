@@ -238,3 +238,8 @@ progress {accent-color:var(--accent);width:100%}
   .km-screen--focus:has(#workoutBar:not([hidden])) {padding-top:0}
   .km-ex:not(.km-ex--log,.km-ex--open) + .km-ex:not(.km-ex--log,.km-ex--open) {margin-top:-8px}
 }
+
+@media(max-width:374px){
+  .brandline img {width:36px;height:36px}
+  #tools .km-btn {width:40px}
+}

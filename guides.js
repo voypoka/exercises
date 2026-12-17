@@ -126,8 +126,8 @@ async function playAnim(id, fallback=false){
   } catch {
     if (!player.isConnected) return;
     if (film) return playAnim(id,true);
-    stopAnim(id);
-    bar.innerHTML = '<span class="km-anim__status--err">Проверь подключение. Инструкция ниже.</span>' +
+    player.dataset.exercisePhoto = id;
+    bar.innerHTML = '<span class="km-anim__status--err">Не удалось загрузить анимацию. Фото и инструкция доступны после сохранения каталога.</span>' +
       btn('Ещё раз',{size:'sm',ic:'reset',attrs:`data-act="animplay" data-id="${id}"`});
   }
 }
@@ -135,4 +135,99 @@ function stopAnim(id){
   releaseMedia();
   $('#exImg').src = muscleThumb(BY_ID[id]);
   $('#animBar').innerHTML = btn('Показать анимацию',{size:'sm',ic:'play',attrs:`data-act="animplay" data-id="${id}" data-fk="anim"`});
+}
+
+const photoKey = id => 'photo:' + id;
+const visiblePhotos = new IntersectionObserver(entries => {
+  for (const {target, isIntersecting} of entries) {
+    if (!isIntersecting) continue;
+    visiblePhotos.unobserve(target);
+    loadThumbnail(target);
+  }
+}, {rootMargin:'200px'});
+
+async function loadThumbnail(image){
+  const id = image.dataset.exercisePhoto;
+  if (!BY_ID[id]) return;
+  let saved;
+  try { saved = await transaction('guides','readonly',store=>store.get(photoKey(id))); } catch {}
+  if (!image.isConnected) return;
+  if (!saved) { image.src = img(BY_ID[id]); return; }
+  const url = URL.createObjectURL(saved);
+  image.src = url;
+  try { await image.decode(); } catch { image.src = img(BY_ID[id]); }
+  finally { URL.revokeObjectURL(url); }
+}
+
+const photoSelector = 'img[data-exercise-photo]';
+function visitPhotos(node, visit){
+  if (!(node instanceof Element)) return;
+  if (node.matches(photoSelector)) visit(node);
+  for (const image of node.querySelectorAll(photoSelector)) visit(image);
+}
+new MutationObserver(changes => {
+  for (const change of changes) {
+    if (change.type === 'attributes') visiblePhotos.observe(change.target);
+    for (const node of change.removedNodes) visitPhotos(node, image => visiblePhotos.unobserve(image));
+    for (const node of change.addedNodes) visitPhotos(node, image => visiblePhotos.observe(image));
+  }
+}).observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:['data-exercise-photo']});
+
+let photoDownload;
+async function downloadPhoto(id){
+  const response = await fetch(photo(BY_ID[id]), {
+    signal:AbortSignal.timeout(20000), referrerPolicy:'no-referrer'
+  });
+  if (!response.ok) throw Error('Photo unavailable');
+  const blob = await response.blob();
+  if (!blob.size || blob.type !== 'image/jpeg') throw Error('Invalid photo');
+  const bitmap = await createImageBitmap(blob);
+  bitmap.close();
+  await transaction('guides','readwrite',store=>store.put(blob,photoKey(id)));
+}
+
+async function showPhotoPack(){
+  showDialog('Фото без сети',`<p class="km-muted">Сохрани весь справочник на устройстве. Можно продолжить загрузку позже. Для видеоуроков по ссылкам нужен интернет.</p>
+    <p id="photoCount" role="status"></p><progress max="${EX.length}" value="0"></progress>
+    <button id="savePhotos" class="km-btn km-btn--primary" disabled>Скачать фото</button>`);
+  const status = $('#photoCount'), progress = $('#modal progress'), button = $('#savePhotos');
+  function update(ready, failed = 0){
+    progress.value = ready;
+    status.textContent = `Сохранено ${ready} из ${EX.length}${failed ? ' · не удалось скачать ' + failed : ''}`;
+  }
+  async function remaining(){
+    const keys = new Set(await transaction('guides','readonly',store =>
+      store.getAllKeys(IDBKeyRange.bound('photo:', 'photo:~'))));
+    return EX.filter(ex=>!FILMS.has(ex.id) && !keys.has(photoKey(ex.id))).map(ex=>ex.id);
+  }
+  try {
+    if (photoDownload){
+      status.textContent = 'Загрузка уже идёт';
+      await photoDownload;
+    }
+    let missing = await remaining();
+    let ready = EX.length - missing.length;
+    update(ready);
+    button.disabled = !missing.length;
+    button.onclick = async()=>{
+      if (photoDownload) return;
+      button.disabled = true;
+      let failed = 0, index = 0;
+      const queue = missing;
+      const worker = async()=>{
+        while (index < queue.length && status.isConnected) {
+          try { await downloadPhoto(queue[index++]); ready++; }
+          catch { failed++; }
+          update(ready, failed);
+        }
+      };
+      photoDownload = Promise.all(Array.from({length:6},worker));
+      try { await photoDownload; }
+      finally { photoDownload = null; }
+      if (failed) status.textContent += ' · проверь подключение и свободное место';
+      missing = await remaining();
+      button.textContent = 'Скачать недостающие';
+      button.disabled = ready === EX.length;
+    };
+  } catch { status.textContent = 'Хранилище фотографий недоступно'; }
 }

@@ -1122,6 +1122,8 @@ const photo = ex => ex.photo
   ? 'https://raw.githubusercontent.com/yuhonas/free-exercise-db/1970b4a8326c2e2f65d289aca7f9b7420fddf48e/exercises/' + ex.photo.split('/').map(encodeURIComponent).join('/')
   : 'https://raw.githubusercontent.com/hasaneyldrm/exercises-dataset/main/images/' + ex.id + '-' + ex.m + '.jpg';
 const img = ex => FILMS.has(ex.id) ? `media/${ex.id}.jpg` : photo(ex);
+const thumbSource = ex => FILMS.has(ex.id) ? `src="${img(ex)}"`
+  : `src="${PUBLIC_THUMB}" data-exercise-photo="${ex.id}"`;
 document.addEventListener('error', event => {
   const image = event.target;
   if (image instanceof HTMLImageElement && image.src.startsWith('https://raw.githubusercontent.com/'))
@@ -1341,7 +1343,7 @@ function weekList(){
   return P.days.map((d, di) => `<section class="km-panel"><div class="km-weekday">${dayHead(di)}` +
     (d.items.length
       ? `<div class="km-stack" style="gap:6px">` + d.items.map(it => { const ex = BY_ID[it.id]; return ex ?
-          `<div class="km-weekrow"><img class="km-thumb km-thumb--xs" src="${img(ex)}" alt="" loading="lazy"><span>${esc(titleOf(it, ex))}</span><span>${esc(RU[mainMuscle(ex)] || '')}</span></div>` : ''; }).join('') + '</div>'
+          `<div class="km-weekrow"><img class="km-thumb km-thumb--xs" ${thumbSource(ex)} alt="" loading="lazy"><span>${esc(titleOf(it, ex))}</span><span>${esc(RU[mainMuscle(ex)] || '')}</span></div>` : ''; }).join('') + '</div>'
       : `<p class="km-muted">Пока пусто.</p>`) +
     `<div>${btn(d.items.length ? 'Открыть тренировку' : 'Заполнить', {v: d.items.length ? 'ghost' : 'secondary', size: 'sm', icR: 'chevron-right', attrs: `data-act="view" data-v="${di}" data-fk="open-${di}"`})}</div>` +
     `</div></section>`).join('');
@@ -1381,7 +1383,7 @@ function exItem(di, ii){
   const isOpen = !!(open && open.d === di && open.i === ii), bw = isBW(ex), k = `${di}-${ii}`;
   let h = `<article class="km-ex${isOpen ? ' km-ex--open' : ''}">
     <div class="exercise-line">
-    <button type="button" class="km-playthumb" data-act="detail" data-d="${di}" data-i="${ii}" aria-label="Техника · ${esc(titleOf(it, ex))}"><img class="km-thumb" src="${img(ex)}" alt="" loading="lazy"><span class="km-playthumb__badge">${icon('play',12)}</span></button>
+    <button type="button" class="km-playthumb" data-act="detail" data-d="${di}" data-i="${ii}" aria-label="Техника · ${esc(titleOf(it, ex))}"><img class="km-thumb" ${thumbSource(ex)} alt="" loading="lazy"><span class="km-playthumb__badge">${icon('play',12)}</span></button>
     <button type="button" class="km-ex__head" aria-expanded="${isOpen}" data-act="toggle" data-d="${di}" data-i="${ii}" data-fk="ex-${k}">
       <span class="km-ex__main"><span class="km-ex__title">${esc(titleOf(it, ex))}</span><span class="km-ex__meta">${esc(metaOf(ex))}</span>${it.note ? `<span class="km-ex__note">${esc(it.note)}</span>` : ''}</span>
       <span class="km-ex__chev" aria-hidden="true">${icon('chevron-down')}</span>
@@ -1440,7 +1442,7 @@ function sesCard(x){
     const ex = BY_ID[it.id]; if (!ex) return '';
     const right = nSets(it.sets.length).replace(/подход\S*/, 'подх.') + ' · ' + (isBW(ex)
       ? Math.max(...it.sets.map(y => y.reps)) + ' повт.' : 'до ' + kg(Math.max(...it.sets.map(y => y.kg))) + ' кг');
-    return `<div class="km-weekrow"><img class="km-thumb km-thumb--xs" src="${img(ex)}" alt="" loading="lazy"><span>${esc(titleOf(it, ex))}</span><span>${right}</span></div>`;
+    return `<div class="km-weekrow"><img class="km-thumb km-thumb--xs" ${thumbSource(ex)} alt="" loading="lazy"><span>${esc(titleOf(it, ex))}</span><span>${right}</span></div>`;
   }).join('');
   return `<section class="km-panel km-sescard">
     <div class="km-sescard__head"><span class="km-sescard__n" aria-hidden="true">${sesNum(x)}</span>
@@ -1502,7 +1504,7 @@ function logItem(x, r){
   const addHint = `<span class="km-settable__hint">${nx.warmup ? 'Р · ' : ''}${bw ? nx.reps + ' повт.' : kg(nx.kg) + ' кг × ' + nx.reps}</span>`;
   return `<article class="km-ex km-ex--log">
     <div class="km-ex__top">
-      <button type="button" class="km-playthumb" aria-label="Как выполнять: ${esc(title)}" data-act="xdetail" data-id="${r.id}" data-fk="xdetail-${k}"><img class="km-thumb" src="${img(ex)}" alt=""><span class="km-playthumb__badge" aria-hidden="true">${icon('play', 12, '', 2)}</span></button>
+      <button type="button" class="km-playthumb" aria-label="Как выполнять: ${esc(title)}" data-act="xdetail" data-id="${r.id}" data-fk="xdetail-${k}"><img class="km-thumb" ${thumbSource(ex)} alt=""><span class="km-playthumb__badge" aria-hidden="true">${icon('play', 12, '', 2)}</span></button>
       <span class="km-ex__main"><span class="km-ex__title">${esc(title)}</span><span class="km-ex__meta">${esc(metaOf(ex))}</span>${note ? `<span class="km-ex__note">${esc(note)}</span>` : ''}</span>
       <span class="km-chip km-ex__count${n ? ' km-chip--accent' : ''}">${n} подх.</span>
     </div>
@@ -1706,7 +1708,7 @@ function renderResults(){
   $('#res').innerHTML = hits.slice(0, LIMIT).map(e => {
     const added = inDay.has(e.id), name = titles[e.id] || e.nameRu;
     return `<div class="km-result">
-      <button type="button" class="km-playthumb" aria-label="Как выполнять: ${esc(name)}" data-act="preview" data-id="${e.id}" data-fk="pv-${e.id}"><img class="km-thumb" src="${img(e)}" alt="" loading="lazy"><span class="km-playthumb__badge" aria-hidden="true">${icon('play', 12, '', 2)}</span></button>
+      <button type="button" class="km-playthumb" aria-label="Как выполнять: ${esc(name)}" data-act="preview" data-id="${e.id}" data-fk="pv-${e.id}"><img class="km-thumb" ${thumbSource(e)} alt="" loading="lazy"><span class="km-playthumb__badge" aria-hidden="true">${icon('play', 12, '', 2)}</span></button>
       <div class="km-result__main"><div class="km-result__name">${esc(name)}</div><div class="km-result__meta">${esc(metaOf(e))}${fMus && !primaryOf(e)[fMus] ? ' · ' + RU[fMus].toLowerCase() + ' помогает' : ''}${titles[e.id] ? ' · ' + esc(e.nameRu) : ''}</div></div>
       ${btn(added ? 'Добавлено' : 'Добавить', {v: added ? 'ghost' : 'secondary', size: 'sm', ic: added ? 'check' : 'plus', disabled: added, attrs: `data-act="add" data-id="${e.id}" data-fk="add-${e.id}"`})}</div>`;
   }).join('') || '<div class="km-picker__none">Ничего не нашлось. Попробуй другое слово или по-английски: press, row, curl.</div>';
@@ -1757,7 +1759,7 @@ function openSheet(id, it){
       ${btn('', {v: 'ghost', ic: 'close', attrs: 'aria-label="Закрыть" data-act="close" data-fk="sheet-close"'})}</div>
     <div class="km-sheet__body"><div class="km-detail">
       <div class="km-detail__top">
-        <figure class="km-anim"><img id="exImg" src="${muscleThumb(ex)}" alt="Как выполнять: ${esc(title)}" width="180" height="180">
+        <figure class="km-anim"><img id="exImg" ${thumbSource(ex)} alt="Как выполнять: ${esc(title)}" width="180" height="180">
           <figcaption class="km-anim__bar" id="animBar" aria-live="polite"></figcaption>
           <small id="filmCredit" class="km-muted" hidden>© Goulart · <a href="https://wger.de/" target="_blank" rel="noopener">wger</a> · <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a> · фрагмент, сжат</small>
           <a id="gymCredit" class="km-muted" href="https://gymvisual.com/" target="_blank" rel="noopener noreferrer">© Gym visual — https://gymvisual.com/</a>
@@ -1886,6 +1888,7 @@ document.addEventListener('click', e => {
       if (set.warmup) delete set.warmup; else set.warmup = true;
       break;
     }
+    case 'photos': return showPhotoPack();
     case 'pack': return guidePack(d);
     case 'copies': return showCopies();
     case 'choose': return chooseWorkout();
@@ -2033,6 +2036,7 @@ const isDark = () => document.documentElement.dataset.theme ? document.documentE
 function renderTools(){
   window.MuscleMap?.theme?.(isDark());
   $('#tools').innerHTML =
+    btn('', {v:'ghost',ic:'download',attrs:'data-act="photos" aria-label="Фото без сети" title="Фото без сети"'}) +
     btn('', {v:'ghost',ic:'archive',attrs:'data-act="copies" aria-label="Резервные копии, экспорт и импорт" title="Резервные копии"'}) +
     btn('', {v: 'ghost', size: 'sm', ic: isDark() ? 'sun' : 'moon', attrs: `data-act="theme" data-fk="theme" aria-label="${isDark() ? 'Светлая тема' : 'Тёмная тема'}" title="${isDark() ? 'Светлая тема' : 'Тёмная тема'}"`});
 }

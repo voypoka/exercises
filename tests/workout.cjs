@@ -220,6 +220,25 @@ const fs = require('node:fs/promises');
     await act('begin');
     await click('.km-ex__foot [data-act=xdetail]');
     await playing();
+    // Verify a downloaded photograph is read from IndexedDB after a reload without the source.
+    const thumbUrl = await page.evaluate(()=>photo(BY_ID['0596']));
+    const thumbFixture = path.resolve(__dirname,'../media/0314.jpg');
+    await page.route(thumbUrl, route => route.fulfill({path:thumbFixture,contentType:'image/jpeg'}));
+    await page.evaluate(()=>downloadPhoto('0596'));
+    await page.unroute(thumbUrl);
+    await page.route(thumbUrl, route=>route.abort());
+    await page.reload();
+    await click('[data-v=plan]');
+    await page.waitForFunction(()=>{
+      const image=document.querySelector('img[data-exercise-photo="0596"]');
+      return image?.src.startsWith('blob:') && image.naturalWidth > 0;
+    });
+    await act('photos');
+    await page.waitForFunction(()=>document.querySelector('#photoCount')?.textContent.includes('49 из 1359'));
+    await act('close');
+    await page.evaluate(()=>openSes(liveSession().id));
+    await click('.km-ex__foot [data-act=xdetail]');
+    await playing();
     await checkLayout('guide');
     await act('close');
     await act('xadd');
