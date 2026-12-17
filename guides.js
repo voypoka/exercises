@@ -1,6 +1,8 @@
 'use strict';
 const FILMS = new Set('0314 0070 0200 0652 0292 0233 0150 0405 0770 0336 1463 0334 0605 0308 0027 0293 0375 0180 0238 0117 0406 0201 0043 0597 3017 0032 0025 0289 0031 0868 0165 0285 0085 0594 0047 0042 0586 0599 0313 0251 0095 0058 0598 0354 0603 0054 0410 0576'.split(' '));
 const HIGH_RATE = new Set('0070 0652 0292 0233 0150 0405 0770 0336 1463 0334 0605 0027 0375 0180 0238 0117 0406 0043 0597 3017 0032 0165 0285 0085 0042 0586 0599 0313 0095 0058 0598 0603 0054 0410'.split(' '));
+const GYMPLAN = new Set('0596 0318 0126 0489'.split(' '));
+for (const id of GYMPLAN) FILMS.add(id);
 let activeMedia;
 function releaseMedia(){
   if (activeMedia) URL.revokeObjectURL(activeMedia);
@@ -168,7 +170,8 @@ async function playAnim(id, fallback=false){
   }
   im.replaceWith(player);
   $('#gymCredit').hidden = film || !!BY_ID[id].photo;
-  $('#filmCredit').hidden = !film || !!savedVideo;
+  $('#filmCredit').hidden = !film || !!savedVideo || GYMPLAN.has(id);
+  $('#gymPlanCredit').hidden = !film || !!savedVideo || !GYMPLAN.has(id);
   try {
     let source, saved = true;
     if (savedVideo) source = savedVideo;

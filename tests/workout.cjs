@@ -36,7 +36,7 @@ const fs = require('node:fs/promises');
     assert.deepEqual(await page.evaluate(() => {
       q = 'гребном тренажёре';
       return [EX.length, EX.every(ex => /[а-яё]/i.test(ex.nameRu) && ex.ru.length),
-        search()[0]?.nameRu, img(BY_ID['0596']).includes('/images/0596-'),
+        search()[0]?.nameRu, img(BY_ID['2963']).includes('/images/2963-'),
         img(BY_ID['0314']) === 'media/0314.jpg'];
     }), [1359,true,'Гребля на гребном тренажёре',true,true]);
     await checkLayout('home');
@@ -196,19 +196,28 @@ const fs = require('node:fs/promises');
     assert.equal(await el('video').evaluate(video=>video.playbackRate),.5);
     await act('close');
     await act('offline-videos');
-    assert.match(await el('#videoCoverage').innerText(),/3 из 7/);
+    assert.match(await el('#videoCoverage').innerText(),/5 из 7/);
+    await act('close');
+    offline = true;
+    for (const id of ['0596','0318','0126','0489']){
+      await page.evaluate(id=>openSheet(id,{id}),id);
+      await playing();
+      assert.match(await el('#gymPlanCredit').innerText(),/CC0/);
+      await act('close');
+    }
+    await act('offline-videos');
     await el('#videoList input').setInputFiles(path.resolve(__dirname,'../media/0314.mp4'));
-    await page.waitForFunction(()=>document.querySelector('#videoCoverage')?.textContent.includes('4 из 7'));
+    await page.waitForFunction(()=>document.querySelector('#videoCoverage')?.textContent.includes('6 из 7'));
     await act('close');
     await page.reload();
-    await page.evaluate(()=>openSheet('0596',{id:'0596'}));
+    await page.evaluate(()=>openSheet('2963',{id:'2963'}));
     await playing();
     assert.match(await el('#animBar').innerText(),/Сохранённое видео/);
     await act('close');
     offline = true;
     await act('offline-videos');
     await act('pack');
-    assert.match(await el('#pack').innerText(),/3 из 7/);
+    assert.match(await el('#pack').innerText(),/5 из 7/);
     await click('#download');
     await page.waitForFunction(()=>document.querySelector('#pack').textContent.includes('Проверь'));
     offline = false;
@@ -232,20 +241,20 @@ const fs = require('node:fs/promises');
     await click('.km-ex__foot [data-act=xdetail]');
     await playing();
     // Verify a downloaded photograph is read from IndexedDB after a reload without the source.
-    const thumbUrl = await page.evaluate(()=>photo(BY_ID['0596']));
+    const thumbUrl = await page.evaluate(()=>photo(BY_ID['2963']));
     const thumbFixture = path.resolve(__dirname,'../media/0314.jpg');
     await page.route(thumbUrl, route => route.fulfill({path:thumbFixture,contentType:'image/jpeg'}));
-    await page.evaluate(()=>downloadPhoto('0596'));
+    await page.evaluate(()=>downloadPhoto('2963'));
     await page.unroute(thumbUrl);
     await page.route(thumbUrl, route=>route.abort());
     await page.reload();
     await click('[data-v=plan]');
     await page.waitForFunction(()=>{
-      const image=document.querySelector('img[data-exercise-photo="0596"]');
+      const image=document.querySelector('img[data-exercise-photo="2963"]');
       return image?.src.startsWith('blob:') && image.naturalWidth > 0;
     });
     await act('photos');
-    await page.waitForFunction(()=>document.querySelector('#photoCount')?.textContent.includes('49 из 1359'));
+    await page.waitForFunction(()=>document.querySelector('#photoCount')?.textContent.includes('53 из 1359'));
     await act('close');
     await page.evaluate(()=>openSes(liveSession().id));
     await click('.km-ex__foot [data-act=xdetail]');

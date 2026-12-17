@@ -2,9 +2,11 @@
 
 ## Видео
 
-Все файлы MP4 и их обложки в `media/` — фрагменты съёмок Goulart из [базы wger](https://wger.de/api/v2/video/). Авторство и разрешение опубликованы также в [истории проекта](https://github.com/wger-project/docs/blob/master/docs/changelog.rst). Исходники и эти производные файлы распространяются по [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Автор не связан с приложением.
+48 файлов MP4 и их обложки в `media/` — фрагменты съёмок Goulart из [базы wger](https://wger.de/api/v2/video/). Авторство и разрешение опубликованы также в [истории проекта](https://github.com/wger-project/docs/blob/master/docs/changelog.rst). Исходники и эти производные файлы распространяются по [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Автор не связан с приложением.
 
 [Список оригиналов](tools/videos.json) указывает ссылку на каждый ролик, идентификаторы упражнения и записи wger, SHA-256 исходника, начало фрагмента в секундах и частоту кадров. Применены обрезка по времени до 9 секунд, удаление звука, масштабирование до 1280 × 720, нормализация частоты до 30 или 60 кадров/с и сжатие H.264. Обложки взяты из тех же фрагментов. Для повторной обработки можно вызвать `pwsh -File tools/prepare.ps1 -Source C:\VideoCache` с существующей папкой и FFmpeg в PATH.
+
+Четыре записи с источником `gymplan` в списке взяты из [Workout Free Videos](https://github.com/namnq/workout-free-videos/tree/723c84faac2cb6e09c3d3efda4e2b64753c3bd29). Автор проекта распространяет их по [CC0](https://creativecommons.org/publicdomain/zero/1.0/). Оригинальные кадры воспроизводятся при 30 вместо 24 кадров/с, поэтому движение на 25% быстрее. Дополнительные кадры не синтезировались.
 
 Полные разборы открываются по ссылкам из [каталога «Твой Тренер»](https://tvoytrener.com/navigacia.php?razdel=3). Дополнительные GIF © [Gym visual](https://gymvisual.com/) загружаются отдельно из [справочника](https://github.com/hasaneyldrm/exercises-dataset). Эти материалы не входят в дистрибутив.
 

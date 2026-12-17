@@ -382,5 +382,41 @@
     "sha256": "CF1878EDBC870C21942C992BBB46610B534B3FF66FEEBB35FF1F287299E239F9",
     "fps": 30,
     "start": 8
+  },
+  {
+    "id": "0596",
+    "source": "gymplan",
+    "url": "https://raw.githubusercontent.com/namnq/workout-free-videos/723c84faac2cb6e09c3d3efda4e2b64753c3bd29/media/video/pec-dec.mp4",
+    "sha256": "EAB821CB993F91877C6C13B720B0CAAC3277483C32E827DD0A2F75119F705537",
+    "fps": 30,
+    "sourceFps": 24,
+    "start": 0
+  },
+  {
+    "id": "0318",
+    "source": "gymplan",
+    "url": "https://raw.githubusercontent.com/namnq/workout-free-videos/723c84faac2cb6e09c3d3efda4e2b64753c3bd29/media/video/incline-dumbbell-curl.mp4",
+    "sha256": "515EDCA026978F7305E566403A578D19A203712FE2AC4E6C8FDE4A9B8EF07E22",
+    "fps": 30,
+    "sourceFps": 24,
+    "start": 0
+  },
+  {
+    "id": "0126",
+    "source": "gymplan",
+    "url": "https://raw.githubusercontent.com/namnq/workout-free-videos/723c84faac2cb6e09c3d3efda4e2b64753c3bd29/media/video/seated-barbell-wrist-curl.mp4",
+    "sha256": "023AC9098F1BA04B0266954904FF5311BFA121A0530973E87D956856703C719B",
+    "fps": 30,
+    "sourceFps": 24,
+    "start": 0
+  },
+  {
+    "id": "0489",
+    "source": "gymplan",
+    "url": "https://raw.githubusercontent.com/namnq/workout-free-videos/723c84faac2cb6e09c3d3efda4e2b64753c3bd29/media/video/hyperextension.mp4",
+    "sha256": "D42636A992B73DAB6B2FFBF26ABBD786C2922AA3039C619C555B908FEA16347F",
+    "fps": 30,
+    "sourceFps": 24,
+    "start": 0
   }
 ]
