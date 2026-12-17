@@ -13,3 +13,7 @@
 [icon.png](icon.png) создана встроенным инструментом image_gen. Запрос для воспроизведения приведён ниже.
 
 > Square full-bleed launcher icon for a professional strength training log called Muscle Map. A single bold geometric silhouette of an athletic upper back, with broad shoulders, symmetric angular trapezius and lats tapering into a powerful V. The stylized back is formed from two mirror pairs of sculpted mint jade and vivid sea-green shapes separated by precise black negative space for the spine, like a premium sports equipment emblem. No head, arms, text, letters or rim. Crisp graphic edges, subtle highlight bevels, iconic minimalist vector-like finish readable at 32 pixels. Center the emblem in the middle 60 percent of the square with ample breathing space for an Android circular mask. Entire background is solid deep graphite #101617 going all the way to all edges of the square, no rounded rectangle, no app mockup, no surrounding canvas, no frame, no drop shadow. One symbol only, no typography.
+
+## Фото и дополнения к справочнику
+
+Миниатюры исходных упражнений загружаются с [hasaneyldrm/exercises-dataset](https://github.com/hasaneyldrm/exercises-dataset/blob/main/NOTICE.md) и принадлежат Gym visual. Для новых упражнений использованы сведения из [Free Exercise DB](https://github.com/yuhonas/free-exercise-db) и ссылки на фотографии из этого каталога. Фотографии из этих двух каталогов загружаются по сети. Обложки встроенных видео входят в APK.

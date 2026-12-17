@@ -6,8 +6,9 @@ function releaseMedia(){
   if (activeMedia) URL.revokeObjectURL(activeMedia);
   activeMedia = null;
 }
+const guideKey = ex => ex.photo ? photo(ex) : gif(ex);
 async function guideImage(id){
-  const key = gif(BY_ID[id]);
+  const key = guideKey(BY_ID[id]);
   try {
     const cached = await transaction('guides','readonly',store=>store.get(key));
     if (cached) return {blob:cached,saved:true};
@@ -18,7 +19,7 @@ async function guideImage(id){
     const response = await fetch(key,{signal:controller.signal,referrerPolicy:'no-referrer'});
     if (!response.ok) throw Error();
     const blob = await response.blob();
-    if (!blob.size || blob.type !== 'image/gif') throw Error();
+    if (!blob.size || blob.type !== (BY_ID[id].photo ? 'image/jpeg' : 'image/gif')) throw Error();
     const image = new Image();
     image.src = URL.createObjectURL(blob);
     try {await image.decode()} finally {URL.revokeObjectURL(image.src)}
@@ -34,7 +35,7 @@ async function guidePack(di){
   const missing = ids.filter(id=>!FILMS.has(id));
   showDialog('Техника без сети',`<b>${esc(day.name)}</b>
     <div id="pack" role="status"></div><progress max="${ids.length}" value="0"></progress>
-    <span class="km-muted">Встроено видео · ${ids.length - missing.length}. Остальные упражнения можно сохранить как GIF. Для полных уроков нужен интернет.</span>
+    <span class="km-muted">Встроено видео · ${ids.length - missing.length}. Для остальных можно сохранить анимацию или фото. Для полных уроков нужен интернет.</span>
     <button class="km-btn km-btn--primary" id="download" hidden>Скачать недостающие</button>`);
   const host = $('#pack'), button = $('#download'), progress = $('#modal progress');
   let ready = ids.length - missing.length;
@@ -46,7 +47,7 @@ async function guidePack(di){
   let todo = [];
   for(const id of missing){
     try {
-      if(await transaction('guides','readonly',s=>s.getKey(gif(BY_ID[id])))){ready++;continue}
+      if(await transaction('guides','readonly',s=>s.getKey(guideKey(BY_ID[id])))){ready++;continue}
     } catch {}
     todo.push(id);
   }
@@ -86,7 +87,7 @@ async function playAnim(id, fallback=false){
     player.controls = true;
   }
   im.replaceWith(player);
-  $('#gymCredit').hidden = film;
+  $('#gymCredit').hidden = film || !!BY_ID[id].photo;
   $('#filmCredit').hidden = !film;
   try {
     let source, saved = true;
@@ -119,8 +120,8 @@ async function playAnim(id, fallback=false){
       };
     } else {
       await player.decode();
-      bar.innerHTML = `<span class="km-muted">GIF · ${saved?'без сети':'онлайн'}</span>` +
-        btn('Остановить',{v:'ghost',size:'sm',ic:'pause',attrs:`data-act="animstop" data-id="${id}" data-fk="anim"`});
+      bar.innerHTML = `<span class="km-muted">${BY_ID[id].photo?'Фото':'GIF'} · ${saved?'без сети':'онлайн'}</span>` +
+        (BY_ID[id].photo ? '' : btn('Остановить',{v:'ghost',size:'sm',ic:'pause',attrs:`data-act="animstop" data-id="${id}" data-fk="anim"`}));
     }
   } catch {
     if (!player.isConnected) return;

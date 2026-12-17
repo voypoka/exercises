@@ -33,6 +33,12 @@ const fs = require('node:fs/promises');
     await page.clock.install();
     await page.goto(pathToFileURL(path.resolve(__dirname,'../index.html')).href);
     assert.deepEqual(errors,[]);
+    assert.deepEqual(await page.evaluate(() => {
+      q = 'гребном тренажёре';
+      return [EX.length, EX.every(ex => /[а-яё]/i.test(ex.nameRu) && ex.ru.length),
+        search()[0]?.nameRu, img(BY_ID['0596']).includes('/images/0596-'),
+        img(BY_ID['0314']) === 'media/0314.jpg'];
+    }), [1359,true,'Гребля на гребном тренажёре',true,true]);
     await checkLayout('home');
     await act('choose');
     await checkLayout('choose');

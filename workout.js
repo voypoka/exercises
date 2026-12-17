@@ -70,7 +70,7 @@ function editGoal(id) {
   const g = L.goals[id] || {kg:defaults?.kg || '', reps:defaults?.reps || 10, count:3, step:ex.e === 'dumbbell' ? 1 : stepOf(ex)};
   const field = (name,label) => `<label class="km-field"><span>${label}</span>
     <input required inputmode="${['kg','step'].includes(name) ? 'decimal' : 'numeric'}" name="${name}" value="${g[name] ? kg(g[name]) : ''}" autocomplete="off"></label>`;
-  showDialog('Стартовые показатели', `<b>${esc(customTitles()[id] || cap(ex.n))}</b>
+  showDialog('Стартовые показатели', `<b>${esc(customTitles()[id] || ex.nameRu)}</b>
     <form class="km-goalform">
       ${field('kg','Стартовый вес, кг')}${field('step','Шаг прибавки, кг')}
       ${field('count','Рабочих подходов')}${field('reps','Повторов в подходе')}
@@ -104,7 +104,7 @@ function showProgress() {
     const records = hist.map(h => `<li><span class="km-history__date">${fShort(h.s.date)}</span>
       <span class="km-prev">${setsText(h.sets, isBW(BY_ID[id]))}</span></li>`).join('');
     return `<article class="km-panel km-sescard">
-      <b>${esc(titles[id] || cap(BY_ID[id].n))}</b>
+      <b>${esc(titles[id] || BY_ID[id].nameRu)}</b>
       ${goal ? `<div class="km-prev">На старте · ${kg(goal.kg)} кг × ${goal.reps}</div>` : ''}
       ${records ? `<ul class="km-history">${records}</ul>` : '<div class="km-muted">Ещё нет записей</div>'}
       ${goalLine(id)}</article>`;

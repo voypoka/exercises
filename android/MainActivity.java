@@ -75,6 +75,9 @@ public final class MainActivity extends Activity {
                         } catch (IOException ignored) {}
                     }
                 }
+                if (!request.isForMainFrame() && url.endsWith(".jpg") &&
+                        (url.startsWith("https://raw.githubusercontent.com/hasaneyldrm/exercises-dataset/main/images/") ||
+                         url.startsWith("https://raw.githubusercontent.com/yuhonas/free-exercise-db/1970b4a8326c2e2f65d289aca7f9b7420fddf48e/exercises/"))) return null;
                 if (!request.isForMainFrame() && url.startsWith(GIF_ROOT) && url.endsWith(".gif")) return null;
                 return new WebResourceResponse("text/plain", "UTF-8", 404, "Not Found",
                         Collections.emptyMap(), new ByteArrayInputStream(new byte[0]));

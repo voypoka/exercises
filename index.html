@@ -736,8 +736,8 @@ html { background: var(--bg); }
   </div>
 
   <footer class="km-foot">
-    Данные: <a href="https://github.com/hasaneyldrm/exercises-dataset" target="_blank" rel="noopener">hasaneyldrm/exercises-dataset</a> (MIT), 1324 упражнения ·
-    видео © <a href="https://wger.de/" target="_blank" rel="noopener">Goulart, wger</a> · CC BY-SA 4.0 · GIF © <a href="https://gymvisual.com/" target="_blank" rel="noopener">Gym visual</a> ·
+    Данные: <a href="https://github.com/hasaneyldrm/exercises-dataset" target="_blank" rel="noopener">hasaneyldrm/exercises-dataset</a> (MIT), справочник упражнений ·
+    Фото © <a href="https://gymvisual.com/">Gym visual</a> · <a href="https://github.com/yuhonas/free-exercise-db">Free Exercise DB</a> · видео © <a href="https://wger.de/" target="_blank" rel="noopener">Goulart, wger</a> · CC BY-SA 4.0 · GIF © <a href="https://gymvisual.com/" target="_blank" rel="noopener">Gym visual</a> ·
     шрифты Onest и Cormorant Garamond (SIL Open Font License)
   </footer>
 </div>
@@ -833,7 +833,7 @@ const SEC_W = 0.5;   // вспомогательная мышца = полпод
 
 /* Инвентарь и части тела по-русски */
 const EQUIPMENT = {
-  'body weight': 'Свой вес', 'cable': 'Блок', 'leverage machine': 'Тренажёр', 'assisted': 'С поддержкой',
+  'other': 'Особый инвентарь', 'body weight': 'Свой вес', 'cable': 'Блок', 'leverage machine': 'Тренажёр', 'assisted': 'С поддержкой',
   'medicine ball': 'Медбол', 'stability ball': 'Фитбол', 'band': 'Резинка', 'barbell': 'Штанга', 'rope': 'Канат',
   'dumbbell': 'Гантели', 'ez barbell': 'EZ-гриф', 'sled machine': 'Платформа', 'upper body ergometer': 'Ручной эргометр',
   'kettlebell': 'Гиря', 'olympic barbell': 'Олимпийская штанга', 'weighted': 'С отягощением', 'bosu ball': 'Босу',
@@ -884,8 +884,7 @@ function mainMuscle(ex){
 }
 const isBW = ex => ex.e === 'body weight';
 const stepOf = ex => WEIGHT_STEP[ex.e] || 2.5;
-const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
-const titleOf = (it, ex) => it.title || cap(ex.n);
+const titleOf = (it, ex) => it?.title || ex.nameRu;
 const metaOf = ex => {
   const m = mainMuscle(ex);
   return (m ? RU[m] : (BODY_PART[ex.b] || ex.b)) + ' · ' + (EQUIPMENT[ex.e] || ex.e);
@@ -1119,10 +1118,14 @@ const nEx = n => n + ' ' + plural(n, ['упражнение', 'упражнен�
 const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const LOCAL_ASSETS = location.protocol === 'file:' || ['localhost', '127.0.0.1'].includes(location.hostname);
 const PUBLIC_THUMB = 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="180" height="180" viewBox="0 0 180 180"><rect width="180" height="180" rx="18" fill="#e8ede9"/><path d="M47 71v38m14-50v62m58-62v62m14-50v38M61 90h58" fill="none" stroke="#496457" stroke-width="9" stroke-linecap="round"/></svg>');
-const img = ex => FILMS.has(ex.id) ? `media/${ex.id}.jpg` : LOCAL_ASSETS ? `images/${ex.id}-${ex.m}.jpg` : muscleThumb(ex);
-document.addEventListener('error', e => {
-  if (e.target instanceof HTMLImageElement && e.target.getAttribute('src')?.startsWith('images/'))
-    e.target.src = muscleThumb(BY_ID[e.target.getAttribute('src').split('/')[1].split('-')[0]]);
+const photo = ex => ex.photo
+  ? 'https://raw.githubusercontent.com/yuhonas/free-exercise-db/1970b4a8326c2e2f65d289aca7f9b7420fddf48e/exercises/' + ex.photo.split('/').map(encodeURIComponent).join('/')
+  : 'https://raw.githubusercontent.com/hasaneyldrm/exercises-dataset/main/images/' + ex.id + '-' + ex.m + '.jpg';
+const img = ex => FILMS.has(ex.id) ? `media/${ex.id}.jpg` : photo(ex);
+document.addEventListener('error', event => {
+  const image = event.target;
+  if (image instanceof HTMLImageElement && image.src.startsWith('https://raw.githubusercontent.com/'))
+    image.src = PUBLIC_THUMB;
 }, true);
 const gif = ex => `https://raw.githubusercontent.com/hasaneyldrm/exercises-dataset/main/videos/${ex.id}-${ex.m}.gif`;
 const $ = s => document.querySelector(s);
@@ -1391,7 +1394,7 @@ function exItem(di, ii){
       ${last ? `<div class="km-prev">В дневнике, ${fShort(last.s.date)}: <b>${setsText(last.sets, bw)}</b></div>` : ''}
       ${goalLine(it.id)}
       <div class="km-ex__fields">
-        <label class="km-field"><span>Своё название</span><input value="${esc(it.title || '')}" placeholder="${esc(cap(ex.n))}" data-edit="title" data-d="${di}" data-i="${ii}" data-fk="title-${k}"></label>
+        <label class="km-field"><span>Своё название</span><input value="${esc(it.title || '')}" placeholder="${esc(ex.nameRu)}" data-edit="title" data-d="${di}" data-i="${ii}" data-fk="title-${k}"></label>
         <label class="km-field"><span>Заметка</span><input value="${esc(it.note || '')}" placeholder="наклон, сиденье, хват…" data-edit="note" data-d="${di}" data-i="${ii}" data-fk="note-${k}"></label>
       </div>
       <div class="km-ex__actions">
@@ -1661,7 +1664,7 @@ function search(){
   for (const e of EX){
     if (fMus && !contrib(e)[fMus] || fPart && e.b !== fPart || fEq && e.e !== fEq) continue;
     const custom = names[e.id] || '', aliases = SEARCH_NAMES[e.id] || '';
-    const hay = custom + ' ' + aliases + ' ' + norm([e.n,e.t,e.e,EQUIPMENT[e.e],RU[mainMuscle(e)]].join(' '));
+    const hay = custom + ' ' + aliases + ' ' + norm([e.nameRu,e.n,e.t,e.e,EQUIPMENT[e.e],RU[mainMuscle(e)]].join(' '));
     if (!groups.every(g => g.some(t => hay.includes(t)))) continue;
     const priority = query && custom.includes(query) ? 30 : query && aliases.includes(query) ? 20 : 0;
     hits.push({e, w:priority + (fMus ? (primaryOf(e)[fMus] ? 10 : 0) + contrib(e)[fMus] : 0)});
@@ -1701,10 +1704,10 @@ function renderResults(){
   if (!$('#res')) return;
   const hits = search(), inDay = new Set(pick === 'x' ? sesRows(curSes()).map(r => r.id) : pickItems().map(it => it.id)), titles = customTitles();
   $('#res').innerHTML = hits.slice(0, LIMIT).map(e => {
-    const added = inDay.has(e.id), name = titles[e.id] || cap(e.n);
+    const added = inDay.has(e.id), name = titles[e.id] || e.nameRu;
     return `<div class="km-result">
       <button type="button" class="km-playthumb" aria-label="Как выполнять: ${esc(name)}" data-act="preview" data-id="${e.id}" data-fk="pv-${e.id}"><img class="km-thumb" src="${img(e)}" alt="" loading="lazy"><span class="km-playthumb__badge" aria-hidden="true">${icon('play', 12, '', 2)}</span></button>
-      <div class="km-result__main"><div class="km-result__name">${esc(name)}</div><div class="km-result__meta">${esc(metaOf(e))}${fMus && !primaryOf(e)[fMus] ? ' · ' + RU[fMus].toLowerCase() + ' помогает' : ''}${titles[e.id] ? ' · ' + esc(e.n) : ''}</div></div>
+      <div class="km-result__main"><div class="km-result__name">${esc(name)}</div><div class="km-result__meta">${esc(metaOf(e))}${fMus && !primaryOf(e)[fMus] ? ' · ' + RU[fMus].toLowerCase() + ' помогает' : ''}${titles[e.id] ? ' · ' + esc(e.nameRu) : ''}</div></div>
       ${btn(added ? 'Добавлено' : 'Добавить', {v: added ? 'ghost' : 'secondary', size: 'sm', ic: added ? 'check' : 'plus', disabled: added, attrs: `data-act="add" data-id="${e.id}" data-fk="add-${e.id}"`})}</div>`;
   }).join('') || '<div class="km-picker__none">Ничего не нашлось. Попробуй другое слово или по-английски: press, row, curl.</div>';
   $('#mf').textContent = `Найдено ${hits.length} из ${EX.length}` + (hits.length > LIMIT ? ` · показаны первые ${LIMIT}, уточни поиск` : '');
@@ -1736,7 +1739,7 @@ const GUIDE_VIDEOS = {
 };
 function videoGuide(ex) {
   const video = GUIDE_VIDEOS[ex.id];
-  const path = video ? 'watch?v=' + video : 'results?search_query=' + encodeURIComponent(ex.n + ' техника выполнения');
+  const path = video ? 'watch?v=' + video : 'results?search_query=' + encodeURIComponent(ex.nameRu + ' техника выполнения');
   return `<a class="km-btn km-btn--secondary km-guide-link" target="${window.MuscleMap ? '_self' : '_blank'}"
     rel="noopener noreferrer" href="https://www.youtube.com/${path}">${icon('play',18)}${video ? 'Твой Тренер · Смотреть на YouTube' : 'Найти видео на YouTube'}</a>`;
 }
@@ -1746,7 +1749,7 @@ function openSheet(id, it){
   const c = contrib(ex), roles = rolesOf(ex), main = mainMuscle(ex);
   const muscles = Object.keys(c).sort((a, b) => (roles[a] === 'primary' ? 0 : 1) - (roles[b] === 'primary' ? 0 : 1) || c[b] - c[a]);
   const chips = [main && [RU[main], 'accent'], [EQUIPMENT[ex.e] || ex.e, 'neutral'], [BODY_PART[ex.b] || ex.b, 'neutral']].filter(Boolean);
-  const steps = stepsOf(ex), title = it ? titleOf(it, ex) : (customTitles()[id] || cap(ex.n));
+  const steps = stepsOf(ex), title = it ? titleOf(it, ex) : (customTitles()[id] || ex.nameRu);
   const added = fromPicker && (pick === 'x' ? sesRows(curSes()).some(r => r.id === id) : pickItems().some(x => x.id === id)), hist = historyOf(id);
   hideTip();
   $('#modal').innerHTML = `<div class="km-scrim"><div class="km-picker km-sheet" role="dialog" aria-modal="true" aria-label="Как выполнять">
@@ -1760,7 +1763,7 @@ function openSheet(id, it){
           <a id="gymCredit" class="km-muted" href="https://gymvisual.com/" target="_blank" rel="noopener noreferrer">© Gym visual — https://gymvisual.com/</a>
         </figure>
         <div class="km-detail__head"><h3 class="km-detail__title">${esc(title)}</h3>
-          <div class="km-detail__orig">${esc(ex.n)}</div>
+          <div class="km-detail__orig">${title !== ex.nameRu ? esc(ex.nameRu) : ''}</div>
           ${videoGuide(ex)}
           <div class="km-detail__chips">${chips.map(([l, t]) => `<span class="km-chip km-chip--${t}">${esc(l)}</span>`).join('')}</div>
           ${fromPicker ? `<div class="km-sheet__add">${btn(added ? 'Уже в тренировке' : 'Добавить в «' + esc(pickName()) + '»', {v: added ? 'ghost' : 'primary', size: 'sm', ic: added ? 'check' : 'plus', disabled: added, attrs: `data-act="add" data-id="${id}"`})}</div>` : ''}
