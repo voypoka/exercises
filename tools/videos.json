@@ -1,0 +1,386 @@
+[
+  {
+    "id": "0314",
+    "wger": 200,
+    "url": "https://wger.de/media/exercise-video/537/e8987644-a057-43e4-a404-b9794dfe23ad.mp4",
+    "sha256": "29DA7D01DAEBE8D8E9BE21A3DF08D5B35BF4301613EE3E41B6FCD3C82E6890D9",
+    "fps": 30,
+    "start": 9
+  },
+  {
+    "id": "0070",
+    "wger": 132,
+    "url": "https://wger.de/media/exercise-video/465/be212721-5167-4a2f-9a16-70d8a8c5aec7.mp4",
+    "sha256": "85B91CC2548B81E2BDE4D16DB15BCAB8C4EB77A75A4C774D6E4CF316B34DAB07",
+    "fps": 60,
+    "start": 3
+  },
+  {
+    "id": "0200",
+    "wger": 136,
+    "url": "https://wger.de/media/exercise-video/1900/f7a3e1ae-0cc7-4988-a82e-58e7a5a8e215.MP4",
+    "sha256": "64761D9F62FCF932A7CD94F80E32137B032CFB63A06B0351A0D9B4938BED355E",
+    "fps": 30,
+    "start": 0
+  },
+  {
+    "id": "0652",
+    "wger": 244,
+    "url": "https://wger.de/media/exercise-video/475/11ab2a25-ca6b-481f-9161-1043c17e2534.mp4",
+    "sha256": "5A3FB61C9D2B0C5E8F6FD77208728C84579C95CA0C2216FBE9E7EB7555201208",
+    "fps": 60,
+    "start": 4
+  },
+  {
+    "id": "0292",
+    "wger": 96,
+    "url": "https://wger.de/media/exercise-video/81/e77555c7-8165-44c9-904d-2007471d8232.mp4",
+    "sha256": "0ACC0A8E4C46B9EEF921CDCD3EFF27E941C54527E69785AABEF8516B55A85614",
+    "fps": 60,
+    "start": 6
+  },
+  {
+    "id": "0233",
+    "wger": 251,
+    "url": "https://wger.de/media/exercise-video/222/8cce1853-e034-4953-8c41-0ba52b4442e7.mp4",
+    "sha256": "6F9FE410EE87CA260E1EC5C2B5D58CEDA99CBBB8AC3ACF75A52F760A10E0D224",
+    "fps": 60,
+    "start": 0
+  },
+  {
+    "id": "0150",
+    "wger": 104,
+    "url": "https://wger.de/media/exercise-video/355/f4e760e3-bc34-4aa1-a1b4-650a07338377.mp4",
+    "sha256": "D8B3C0D335CA59231425733271A2BDA5CFBF8D90DF0D315C40F390EF5B92D335",
+    "fps": 60,
+    "start": 5
+  },
+  {
+    "id": "0405",
+    "wger": 189,
+    "url": "https://wger.de/media/exercise-video/567/ef747529-03d3-4cf1-8054-681b6913df44.mp4",
+    "sha256": "848D5DE5EAD4452028A021919362A7484EAF7A717F2166B96325BA13E7DC7406",
+    "fps": 60,
+    "start": 7
+  },
+  {
+    "id": "0770",
+    "wger": 148,
+    "url": "https://wger.de/media/exercise-video/1747/7af1d939-4e91-40ad-85f0-07cd809597c9.mp4",
+    "sha256": "757903229C955A5DA371C8B4C36A77DF0006BB3F8890294B27BF4D161842BAFA",
+    "fps": 60,
+    "start": 5
+  },
+  {
+    "id": "0336",
+    "wger": 208,
+    "url": "https://wger.de/media/exercise-video/205/93b5f6bd-bddc-4a47-9a7c-f1be45c52b1c.mp4",
+    "sha256": "74D42062FC6BE0A84D61FADC5E968B4DE8489CCE2DD0FCCE8CA824B77E8D037C",
+    "fps": 60,
+    "start": 4
+  },
+  {
+    "id": "1463",
+    "wger": 221,
+    "url": "https://wger.de/media/exercise-video/371/01bbfa4a-634b-483c-a111-9e5cd904832a.mp4",
+    "sha256": "8767C89FF8C083C50647F0601BF885D602BABA75C18AFB82ED28D0F777C8D7E3",
+    "fps": 60,
+    "start": 8
+  },
+  {
+    "id": "0334",
+    "wger": 184,
+    "url": "https://wger.de/media/exercise-video/348/db747ec0-6f38-4735-a0e4-5e5048a7536c.mp4",
+    "sha256": "38801F8AC28DD7E5DFC7F3E9F9ABAFD127985A3A12C6B128EB4986D28838560F",
+    "fps": 60,
+    "start": 4
+  },
+  {
+    "id": "0605",
+    "wger": 192,
+    "url": "https://wger.de/media/exercise-video/622/1eb8afcb-4c81-49d1-87be-bccec261473e.mp4",
+    "sha256": "6ED1076E799CF0411FCE32A83DC6FFFECA668F33336E10C2319AA1558CA5ABA0",
+    "fps": 60,
+    "start": 3
+  },
+  {
+    "id": "0308",
+    "wger": 85,
+    "url": "https://wger.de/media/exercise-video/238/8b5935a2-0cfb-4579-9e8f-40b6218d1d25.MP4",
+    "sha256": "AD5FF09E13E5CBC854A1137E8DD544C1069BD6F4150E8A8292067D93BA8A87ED",
+    "fps": 30,
+    "start": 18
+  },
+  {
+    "id": "0027",
+    "wger": 93,
+    "url": "https://wger.de/media/exercise-video/83/3719fa1a-33f3-44f8-a521-44f26731f7cf.mp4",
+    "sha256": "A6B35C4CFB3832035904E38FD91C8B6BB12EE4A4E99463EC29DE6242368B221E",
+    "fps": 60,
+    "start": 3
+  },
+  {
+    "id": "0293",
+    "wger": 98,
+    "url": "https://wger.de/media/exercise-video/2669/812acc12-bc73-4fed-b00f-732c43dcf369.mp4",
+    "sha256": "5C0CBAEF25525AC104A2D98F0146F38464CCA2CAF52B11FB3352D44C88C00372",
+    "fps": 30,
+    "start": 3
+  },
+  {
+    "id": "0375",
+    "wger": 99,
+    "url": "https://wger.de/media/exercise-video/161/3d9b72f6-22da-49f1-93eb-3d09ba7070e4.mp4",
+    "sha256": "E6D322F9245B732ACA6A78F61960A912E221DCC631C6BE82E666D0C975F01DEE",
+    "fps": 60,
+    "start": 1
+  },
+  {
+    "id": "0180",
+    "wger": 105,
+    "url": "https://wger.de/media/exercise-video/1117/164a6d0d-dacf-44f3-81f1-8e74a35b0300.mp4",
+    "sha256": "B557C9A6BC34177629D5732050940599B43BA5C21E70200273D5A993131F16B3",
+    "fps": 60,
+    "start": 1
+  },
+  {
+    "id": "0238",
+    "wger": 107,
+    "url": "https://wger.de/media/exercise-video/1726/5be24e07-c686-41e5-ba99-09155223bf89.mp4",
+    "sha256": "35726E3FC5F8C3DB8FD171E70AD7F72815A7F6EDF6A0EF780A9BBC84626DB613",
+    "fps": 60,
+    "start": 1
+  },
+  {
+    "id": "0117",
+    "wger": 110,
+    "url": "https://wger.de/media/exercise-video/630/f5e3c55a-d660-446d-90ae-692b07cfaec0.mp4",
+    "sha256": "B57BB9F79E8919AA27315029F1F8E763067D2A0C7CECB1474BE4003FF177FC5F",
+    "fps": 60,
+    "start": 9
+  },
+  {
+    "id": "0406",
+    "wger": 129,
+    "url": "https://wger.de/media/exercise-video/572/06aa0297-4619-45d5-bc25-90cce4979d1a.mp4",
+    "sha256": "62860080387F48FBF88890463C77F98BBADE702E25387E200DECFCCC09491D19",
+    "fps": 60,
+    "start": 0
+  },
+  {
+    "id": "0201",
+    "wger": 135,
+    "url": "https://wger.de/media/exercise-video/660/8dd24e01-ea03-4140-9ffd-361f74ebe38f.MP4",
+    "sha256": "ED573C10085864F2079E4D37D98AA70FC200BE1570777A90F7D65F4D4F97CDED",
+    "fps": 30,
+    "start": 5
+  },
+  {
+    "id": "0043",
+    "wger": 145,
+    "url": "https://wger.de/media/exercise-video/615/341081aa-218d-4011-8e71-fe3ffde3a20e.mp4",
+    "sha256": "791AD105D37D5D20AB58D3EBBA5E53B6E7C6DB1608FE1C3547F2CE8B260DF675",
+    "fps": 60,
+    "start": 6
+  },
+  {
+    "id": "0597",
+    "wger": 158,
+    "url": "https://wger.de/media/exercise-video/1748/a98aa4e6-59be-44f0-83a6-f389e7395d8a.mp4",
+    "sha256": "2337EFAEDCE4F5385CA85771FA6F7AEA1BE26EFB44A5A6561B7523BBCAC7B20B",
+    "fps": 60,
+    "start": 8
+  },
+  {
+    "id": "3017",
+    "wger": 163,
+    "url": "https://wger.de/media/exercise-video/448/00aeec11-15ff-4ce0-a880-b0f411632987.mp4",
+    "sha256": "1CF4952AB38991180896EE2E8751D20DE2F2AB70E49AD8DDF9FBA5F1B7C6D7D6",
+    "fps": 60,
+    "start": 2
+  },
+  {
+    "id": "0032",
+    "wger": 169,
+    "url": "https://wger.de/media/exercise-video/184/264851ae-0fa3-4ff8-9f55-4208c7fe1f2d.mp4",
+    "sha256": "DC51C92E5949520E4F590904D7C930EB04A23148D5666D8FDBAD4A346E45D3EC",
+    "fps": 60,
+    "start": 5
+  },
+  {
+    "id": "0025",
+    "wger": 81,
+    "url": "https://wger.de/media/exercise-video/73/47859f3d-7cba-4faf-8ce5-62508fa97e20.MP4",
+    "sha256": "1437D35D3EABF9CAED6AD1BA51A34932410672DA28FE7E19207BCAC35D57D482",
+    "fps": 30,
+    "start": 7
+  },
+  {
+    "id": "0289",
+    "wger": 84,
+    "url": "https://wger.de/media/exercise-video/75/80b9ff28-2c65-4c3d-8dfd-ed573ed60d2c.MP4",
+    "sha256": "E1E120C09DA1F8644C5B8E6E6A822A972D02B9DB57E2AACF8B9ED370A0EA071A",
+    "fps": 30,
+    "start": 3
+  },
+  {
+    "id": "0031",
+    "wger": 130,
+    "url": "https://wger.de/media/exercise-video/91/1dc0dbef-ae06-4938-991a-65c24cde5c38.mp4",
+    "sha256": "07F1F186F9BF61CEFE073C80C9E69AFF3CCF91E0BDD224201E8A8C22857FE00D",
+    "fps": 30,
+    "start": 4
+  },
+  {
+    "id": "0868",
+    "wger": 133,
+    "url": "https://wger.de/media/exercise-video/95/8294680f-3e56-4947-af14-9d66645dd8e2.MP4",
+    "sha256": "0FF61EE373AE416FA558B6E0E6E8947EBD1467BC32F8A6529845F80DD795AA41",
+    "fps": 30,
+    "start": 0
+  },
+  {
+    "id": "0165",
+    "wger": 134,
+    "url": "https://wger.de/media/exercise-video/275/aa8b1e86-f7ab-45c1-8bc7-19275b47cacb.mp4",
+    "sha256": "647D244538A0C9163C2367FBD54B0FB5ACD8EE995F80E591E3B3FD2DBC6AAE3F",
+    "fps": 60,
+    "start": 0
+  },
+  {
+    "id": "0285",
+    "wger": 172,
+    "url": "https://wger.de/media/exercise-video/1192/83e33344-7543-4e0f-81b4-43990d38e7f3.mp4",
+    "sha256": "1381586AC04A92B07A9352848AE199FE2FD1CE799BEF41B49B272F0A3525643D",
+    "fps": 60,
+    "start": 1
+  },
+  {
+    "id": "0085",
+    "wger": 180,
+    "url": "https://wger.de/media/exercise-video/507/b683ff23-5eb7-4631-bd82-12ca7cd61165.mp4",
+    "sha256": "146291E21975F5C319BF080E4CD6711BD0198FA78427C16900A3F9D10F4C3009",
+    "fps": 60,
+    "start": 2
+  },
+  {
+    "id": "0594",
+    "wger": 190,
+    "url": "https://wger.de/media/exercise-video/590/aced4d22-1d08-49a0-90e8-09b2c07b7f00.mp4",
+    "sha256": "B57DFC1B4747E98B4D9EEF105AD83F91847DAE5FA4B5B446D1532932F9F95CAD",
+    "fps": 30,
+    "start": 5
+  },
+  {
+    "id": "0047",
+    "wger": 193,
+    "url": "https://wger.de/media/exercise-video/538/1add5513-4c51-49d1-affe-e8ccfc6a4526.mp4",
+    "sha256": "8409E0C657338851D5FCC9CA65B88E7CA95D74408D8AE8032C8F75F925C7028C",
+    "fps": 30,
+    "start": 5
+  },
+  {
+    "id": "0042",
+    "wger": 201,
+    "url": "https://wger.de/media/exercise-video/257/01b07979-f498-45ec-b074-4b9bcac49f2d.mp4",
+    "sha256": "D9C88C3BFC94FFE5C7EB58505FC4E8613F94C61B43A4EF5566C8ADA53C612BCF",
+    "fps": 60,
+    "start": 5
+  },
+  {
+    "id": "0586",
+    "wger": 211,
+    "url": "https://wger.de/media/exercise-video/365/61c8c988-2a61-4254-b992-52f68b822eff.mp4",
+    "sha256": "591AF60F2910444119B87F4C6795399735C2C2D29CE80EFA169D4EEACE245A93",
+    "fps": 60,
+    "start": 3
+  },
+  {
+    "id": "0599",
+    "wger": 213,
+    "url": "https://wger.de/media/exercise-video/366/b230ec0b-1c08-4578-9d27-7e7fd5ff6392.mp4",
+    "sha256": "982F573754711AE6ABC31A8F30AFE56262EF534126FA88FC697F6C18060C9BF9",
+    "fps": 60,
+    "start": 7
+  },
+  {
+    "id": "0313",
+    "wger": 227,
+    "url": "https://wger.de/media/exercise-video/272/90caa959-13da-4620-94cb-d99212158bb8.mp4",
+    "sha256": "7C3585CB5484930782FBCFEA5FC5604574981C053430A297BF32F1451C08DA65",
+    "fps": 60,
+    "start": 0
+  },
+  {
+    "id": "0251",
+    "wger": 239,
+    "url": "https://wger.de/media/exercise-video/194/5a211a6c-18e4-4a71-ba99-a957f5eb53b0.mp4",
+    "sha256": "A683ED603F57E292112ED18F7B361DBE719137381FA97CC9D95CFC42740B605D",
+    "fps": 30,
+    "start": 3
+  },
+  {
+    "id": "0095",
+    "wger": 242,
+    "url": "https://wger.de/media/exercise-video/570/d79897e2-4593-4e50-8e8f-eb43a692c123.mp4",
+    "sha256": "3C4D1A5D10FDB944725D56F9D236C17898A212CE0EB209AF8B368E10E2A34ED9",
+    "fps": 60,
+    "start": 0
+  },
+  {
+    "id": "0058",
+    "wger": 245,
+    "url": "https://wger.de/media/exercise-video/294/77b99a16-da82-4236-8f1c-54d51e8b9d57.mp4",
+    "sha256": "F42D7B5DF82C3C3F7B6676A0FAC66D4328A733668EF38541FBE4E7DDD6F6737C",
+    "fps": 60,
+    "start": 10
+  },
+  {
+    "id": "0598",
+    "wger": 247,
+    "url": "https://wger.de/media/exercise-video/12/a79a9c84-d84f-4152-a8f1-8c524343f0c3.mp4",
+    "sha256": "9A84442991D7DA7EFB1997977F690E1C87DB6E11440B51B2B27838B5A306780B",
+    "fps": 60,
+    "start": 5
+  },
+  {
+    "id": "0354",
+    "wger": 249,
+    "url": "https://wger.de/media/exercise-video/655/ccc244f4-5963-40f0-9135-b215c3b173cb.mp4",
+    "sha256": "E75B6E27B2A271CC778F2CC4F73DADD0260BCEB64B6479DB745566ECFCDB6726",
+    "fps": 30,
+    "start": 0
+  },
+  {
+    "id": "0603",
+    "wger": 115,
+    "url": "https://wger.de/media/exercise-video/543/4f3465ab-8ff8-445b-960e-8ac67ca53772.mp4",
+    "sha256": "C80E43C109DA71C2E152455FE4ECD1FD4E35A1704F492C670F3D8B2E076AD649",
+    "fps": 60,
+    "start": 5
+  },
+  {
+    "id": "0054",
+    "wger": 205,
+    "url": "https://wger.de/media/exercise-video/46/c029b425-3331-480e-9c40-a68a7fc39c15.mp4",
+    "sha256": "D8A649A839A4A56BC7A525DFB1D8E3833F13F9F673124038E72975B7B1209932",
+    "fps": 60,
+    "start": 1
+  },
+  {
+    "id": "0410",
+    "wger": 155,
+    "url": "https://wger.de/media/exercise-video/1706/b49070e3-e460-4ad5-be17-fbcaa13ba6e9.mp4",
+    "sha256": "FFEC16ADB1329D3DAD6A757F202C1B9F53CE4C599B19D70C202ED2212E79FB40",
+    "fps": 60,
+    "start": 4
+  },
+  {
+    "id": "0576",
+    "wger": 87,
+    "url": "https://wger.de/media/exercise-video/1694/f6e35627-9e39-4feb-92be-21e7837afe0c.MP4",
+    "sha256": "CF1878EDBC870C21942C992BBB46610B534B3FF66FEEBB35FF1F287299E239F9",
+    "fps": 30,
+    "start": 8
+  }
+]

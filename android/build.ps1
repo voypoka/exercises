@@ -22,11 +22,18 @@ Push-Location $work
 try {
     New-Item -ItemType Directory -Path assets,assets\data,assets\fonts,classes | Out-Null
     # Explicit file list keeps backups, local-workout.js and private images out of the APK.
-    foreach ($file in 'index.html','workout.css','workout.js','data/body.js','data/exercises.js') {
+    foreach ($file in 'index.html','icon.png','storage.js','guides.js','workout.css','workout.js','data/body.js','data/exercises.js') {
         Copy-Item -LiteralPath "$repo\$file" -Destination "assets\$file"
     }
     Copy-Item "$repo\fonts\*.ttf","$repo\fonts\OFL*.txt" assets\fonts
+    New-Item -ItemType Directory -Path assets\media | Out-Null
+    Copy-Item -LiteralPath "$repo\ASSETS.md","$repo\tools\videos.json" -Destination assets
+    foreach ($clip in (Get-Content "$repo\tools\videos.json" -Raw | ConvertFrom-Json)) {
+        if ($clip.id -notmatch '^[0-9]{4}$') { throw 'Invalid video identifier' }
+        Copy-Item -LiteralPath "$repo\media\$($clip.id).mp4","$repo\media\$($clip.id).jpg" -Destination assets\media
+    }
     Copy-Item -Recurse -LiteralPath "$PSScriptRoot\res" -Destination res
+    Copy-Item -LiteralPath "$repo\icon.png" -Destination res\drawable\emblem.png
     Copy-Item -LiteralPath "$PSScriptRoot\AndroidManifest.xml" -Destination AndroidManifest.xml
     Invoke-BuildTool "$tools\aapt2.exe" compile --dir res -o res.zip
     Invoke-BuildTool "$tools\aapt2.exe" link -I $androidJar --manifest AndroidManifest.xml --java generated -o base.apk res.zip

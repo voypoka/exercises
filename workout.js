@@ -1,15 +1,13 @@
 'use strict';
 
-// Только завершённые записи. Разминка с меньшим весом не входит в рабочие подходы.
+// Ориентир для смешанной серии — вес, который выдержан во всех рабочих подходах.
 function progression(history, goal) {
-  const best = sets => sets.reduce((high,s) => Math.max(high,s.kg), 0);
-  const weight = history.length ? best(history[0]) : goal.kg;
-  const passed = sets => {
-    const work = sets.filter(s => s.kg === weight);
-    return best(sets) === weight && work.length >= goal.count &&
-      work.every(s => s.reps > goal.reps);
-  };
-  const streak = history[0] && passed(history[0]) ? (history[1] && passed(history[1]) ? 2 : 1) : 0;
+  const work = history.map(sets => sets.filter(s => !s.warmup)).filter(sets => sets.length);
+  const base = sets => Math.min(...sets.map(s => s.kg));
+  const weight = work.length ? base(work[0]) : goal.kg;
+  const passed = sets => sets && base(sets) === weight && sets.length >= goal.count &&
+    sets.every(s => s.reps > goal.reps);
+  const streak = passed(work[0]) ? (passed(work[1]) ? 2 : 1) : 0;
   const next = Math.round((weight + goal.step) * 100) / 100;
   return {weight, streak, next: streak === 2 && goal.step <= weight * .1 && next <= 500 ? next : null};
 }
@@ -68,7 +66,7 @@ function showDialog(title, body) {
 
 function editGoal(id) {
   const ex = BY_ID[id], last = prevOf(id, liveSession());
-  const defaults = last?.sets.reduce((a,b) => a.kg >= b.kg ? a : b);
+  const defaults = last?.sets.filter(s => !s.warmup).reduce((a,b) => a && a.kg >= b.kg ? a : b, null);
   const g = L.goals[id] || {kg:defaults?.kg || '', reps:defaults?.reps || 10, count:3, step:ex.e === 'dumbbell' ? 1 : stepOf(ex)};
   const field = (name,label) => `<label class="km-field"><span>${label}</span>
     <input required inputmode="${['kg','step'].includes(name) ? 'decimal' : 'numeric'}" name="${name}" value="${g[name] ? kg(g[name]) : ''}" autocomplete="off"></label>`;
@@ -76,7 +74,7 @@ function editGoal(id) {
     <form class="km-goalform">
       ${field('kg','Стартовый вес, кг')}${field('step','Шаг прибавки, кг')}
       ${field('count','Рабочих подходов')}${field('reps','Повторов в подходе')}
-      <p class="km-muted">После двух тренировок подряд с лишним повтором в каждом рабочем подходе появится подсказка. Считаем подходы с максимальным весом. Шаг выше 10% не предлагаем.</p>
+      <p class="km-muted">После двух тренировок подряд с лишним повтором в каждом рабочем подходе появится подсказка. Разминку пропускаем. При разных весах прибавку считаем от самого лёгкого рабочего подхода. Шаг выше 10% не предлагаем.</p>
       <p role="alert" hidden></p>
       <button class="km-btn km-btn--primary km-btn--lg">Сохранить</button>
     </form>
@@ -156,12 +154,46 @@ function chooseWorkout() {
     btn('Без программы', {ic:'plus',attrs:'data-act="begin" data-d="free"'}));
 }
 
-function finishWorkout() {
+let reviewedSession;
+function stale(x) {
+  return x.live && Date.now() - x.started > 4 * 3600000 && isoOf(new Date(x.started)) !== today();
+}
+function reviewOldSession() {
+  const x = liveSession();
+  if (!x || !stale(x) || reviewedSession === x.id || $('#modal').firstChild) return;
+  openSes(x.id);
+  editDuration(x);
+}
+function editDuration(x) {
+  const end = x.live ? x.lastSet : x.ended;
+  const minutes = end && x.started && end >= x.started ? Math.max(1,Math.round((end - x.started)/60000)) : '';
+  const count = sesStats(x).n;
+  showDialog(x.live ? 'Завершить прошлую тренировку?' : 'Длительность', `
+    <b>${esc(x.name)} · ${fShort(x.date)}</b>
+    <p class="km-muted">${x.live ? (count ? (end ? 'Подставили время до последнего подхода. Можно исправить.' : 'Укажи, сколько длилась тренировка.') : 'В этой тренировке пока нет подходов.') : 'Укажи время вместе с перерывами.'}</p>
+    <form id="durationForm" class="km-stack">
+      ${count ? `<label class="km-field"><span>Минуты</span>
+      <input type="number" inputmode="numeric" min="1" max="10080" required value="${minutes}"></label>` : ''}
+      <button class="km-btn km-btn--primary km-btn--lg">${!count ? 'Удалить пустую запись' : x.live ? 'Завершить и сохранить' : 'Сохранить'}</button>
+    </form>${x.live ? btn('Продолжить тренировку',{attrs:'data-act="close"'}) : ''}`);
+  reviewedSession = x.id;
+  $('#durationForm').onsubmit = e => {
+    e.preventDefault();
+    const ms = Number($('#durationForm input')?.value || 0) * 60000;
+    closeModal();
+    if (!x.started) x.started = dateOf(x.date).getTime();
+    if (x.live) finishWorkout(x.started + ms);
+    else { x.ended = x.started + ms; render(); }
+  };
+}
+
+function finishWorkout(end) {
   const x = curSes(), st = sesStats(x);
   if (!x.live) return;
-  if (!confirm(st.n ? 'Завершить тренировку и сохранить в дневнике?' : 'Отменить тренировку без подходов?')) return;
+  if (!end && stale(x) && st.n) return editDuration(x);
+  if (!end && !confirm(st.n ? 'Завершить тренировку и сохранить в дневнике?' : 'Отменить тренировку без подходов?')) return;
   x.live = false;
-  x.ended = Date.now();
+  x.ended = end || Date.now();
   delete x.until;
   leaveSes();
   hiM = null;
@@ -175,6 +207,7 @@ function finishWorkout() {
   showDialog('Тренировка записана', `<b>${esc(x.name)}</b>
     <div class="km-row km-summary-stats">${stat(duration(x),'время')}${stat(st.n,plural(st.n,['подход','подхода','подходов']))}${st.ton ? stat(fton(st.ton),'кг поднято') : ''}</div>
     ${suggestions}
+    ${backupReminder()}
     ${x.day == null ? btn('Сохранить как комплекс',{ic:'plus',attrs:`data-act="template" data-id="${x.id}"`}) : ''}
     ${btn('К дневнику',{v:'primary',attrs:'data-act="close"'})}`);
 }
@@ -240,14 +273,16 @@ const thumbCache = new Map();
 function muscleThumb(ex) {
   const m = ex && mainMuscle(ex);
   if (!m || (!BODY.front[m] && !BODY.back[m])) return PUBLIC_THUMB;
-  if (!thumbCache.has(m)) {
+  const dark = document.documentElement.dataset.theme === 'dark';
+  const key = m + dark;
+  if (!thumbCache.has(key)) {
     const side = BODY.front[m] ? 'front' : 'back';
     const paths = Object.entries(BODY[side]).map(([id,path]) =>
-      `<path fill="${m === id ? '#245940' : '#c1cdc4'}" d="${path}"/>`).join('');
+      `<path fill="${m === id ? (dark ? '#62edc1' : '#087957') : (dark ? '#42545d' : '#c1cdc4')}" d="${path}"/>`).join('');
     const crop = ['quads','calves','hamstrings','glutes','adductors'].includes(m) ? '0 230 200 245' : '0 16 200 265';
     const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${crop}">
-      <path fill="#e1e9e3" d="${BODY.outline}"/><g>${paths}</g><g transform="${BODY.mirror}">${paths}</g></svg>`;
-    thumbCache.set(m, 'data:image/svg+xml,' + encodeURIComponent(svg));
+      <path fill="${dark ? '#28393f' : '#e1e9e3'}" d="${BODY.outline}"/><g>${paths}</g><g transform="${BODY.mirror}">${paths}</g></svg>`;
+    thumbCache.set(key, 'data:image/svg+xml,' + encodeURIComponent(svg));
   }
-  return thumbCache.get(m);
+  return thumbCache.get(key);
 }

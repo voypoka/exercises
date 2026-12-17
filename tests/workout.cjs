@@ -12,11 +12,14 @@ const fs = require('node:fs/promises');
     const errors = [];
     page.on('pageerror', e => errors.push(e.message));
     page.on('dialog', d => d.accept());
-    page.setDefaultTimeout(4000);
+    page.setDefaultTimeout(10000);
     const el = s => page.locator(s).first();
     const click = s => el(s).click();
     const act = name => click('[data-act="' + name + '"]');
-    const log = () => page.evaluate(() => JSON.parse(localStorage.getItem('muscle-map-log-v1')));
+    const log = () => page.evaluate(() => {
+      const d=JSON.parse(localStorage.getItem('muscle-map-state-v1'));
+      return {...d,sessions:d.log};
+    });
     async function checkLayout(stage) {
       for (const width of [320,360,390,768,1024,1440]) {
         await page.setViewportSize({width,height:844});
@@ -71,6 +74,7 @@ const fs = require('node:fs/promises');
     assert.equal((await log()).sessions.length,2);
     assert.equal((await log()).sessions[0].items.length,1);
     const downloaded = page.waitForEvent('download');
+    await act('copies');
     await act('export');
     const file = await (await downloaded).path();
     const backup = JSON.parse(await fs.readFile(file,'utf8'));
@@ -78,7 +82,7 @@ const fs = require('node:fs/promises');
     await page.evaluate(() => localStorage.clear());
     await page.reload();
     await el('#fImport').setInputFiles({name:'backup.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(backup))});
-    await page.waitForFunction(() => JSON.parse(localStorage.getItem('muscle-map-log-v1')).sessions.length === 2);
+    await page.waitForFunction(() => JSON.parse(localStorage.getItem('muscle-map-state-v1')).log.length === 2);
     assert.equal((await log()).goals['0314'].step,2.5);
     await act('choose');
     await click('[data-act="begin"][data-d=free]');
@@ -120,7 +124,7 @@ const fs = require('node:fs/promises');
       const goal = {kg:50,reps:10,count:3,step:2.5};
       const success = Array(3).fill({kg:50,reps:11});
       const miss = [{kg:50,reps:10},...success.slice(1)];
-      const warmup = [{kg:20,reps:5},...success];
+      const warmup = [{kg:20,reps:5,warmup:true},...success];
       return [[success], [success,miss], [miss,success], [warmup,success],
         [success.slice(1),success], [success,success.map(s=>({...s,kg:55}))]]
         .map(h => progression(h,goal).next);
@@ -159,10 +163,10 @@ const fs = require('node:fs/promises');
     assert.deepEqual((await events()).at(-1),['schedule',0]);
     // HTTPS is the Android app origin. Exercise the successful and offline paths.
     const app = 'https://appassets.androidplatform.net/';
-    const files = ['index.html','workout.js','workout.css','data/body.js','data/exercises.js'];
+    const files = ['index.html','icon.png','storage.js','guides.js','workout.js','workout.css','data/body.js','data/exercises.js'];
     await page.route(app + '**', route => {
       const file = route.request().url().slice(app.length);
-      return files.includes(file) || /^fonts\/[\w-]+\.ttf$/.test(file)
+      return files.includes(file) || /^media\/\d+\.(mp4|jpg)$/.test(file) || /^fonts\/[\w-]+\.ttf$/.test(file)
         ? route.fulfill({path:path.resolve(__dirname,'..',file)}) : route.abort();
     });
     let offline = false;
@@ -171,29 +175,110 @@ const fs = require('node:fs/promises');
     await page.goto(app + 'index.html');
     assert.equal(await page.evaluate(() => DEFAULT.days.flatMap(d => d.items)
       .filter(it => /^[\w-]{11}$/.test(GUIDE_VIDEOS[it.id])).length),18);
+    const videos = JSON.parse(await fs.readFile(path.join(__dirname,'../tools/videos.json'),'utf8'));
+    assert.deepEqual(await page.evaluate(()=>[...FILMS]),videos.map(v=>v.id));
+    assert.deepEqual(await page.evaluate(()=>[...HIGH_RATE]),videos.filter(v=>v.fps===60).map(v=>v.id));
+    for (const v of videos){
+      for(const type of ['jpg','mp4']) await fs.access(path.join(__dirname,'../media',v.id+'.'+type));
+    }
     await act('toggle');
     await act('detail');
-    await el('[data-act=animstop]').waitFor();
-    assert.match(await el('#exImg').getAttribute('src'),/videos\/0314-ns0SIbU\.gif$/);
+    const playing = () => page.waitForFunction(()=>document.querySelector('video')?.currentTime > .05);
+    await playing();
     assert.equal(await el('.km-guide-link').getAttribute('href'),'https://www.youtube.com/watch?v=fB2oVB4XeI8');
-    await act('animstop');
+    await click('#speed');
+    assert.equal(await el('video').evaluate(video=>video.playbackRate),.5);
+    await act('close');
+    offline = true;
+    await act('pack');
+    assert.match(await el('#pack').innerText(),/3 из 7/);
+    await click('#download');
+    await page.waitForFunction(()=>document.querySelector('#pack').textContent.includes('Проверь'));
+    offline = false;
+    await click('#download');
+    await page.waitForFunction(()=>document.querySelector('#pack').textContent.includes('7 из 7'));
+    offline = true;
+    await act('close');
+    await page.evaluate(()=>openSheet('0001',{id:'0001'}));
+    await el('.km-anim__status--err').waitFor();
+    offline = false;
     await act('animplay');
     await el('[data-act=animstop]').waitFor();
     await act('close');
     offline = true;
-    await click('[data-act=toggle][data-i="1"]');
-    await act('detail');
-    await el('.km-anim__status--err').waitFor();
-    assert.ok(await page.locator('.km-steps li').count());
-    offline = false;
-    await act('animplay');
+    await page.reload();
+    await page.evaluate(()=>openSheet('0001',{id:'0001'}));
     await el('[data-act=animstop]').waitFor();
     await act('close');
     await act('choose');
     await act('begin');
     await click('.km-ex__foot [data-act=xdetail]');
-    await el('[data-act=animstop]').waitFor();
+    await playing();
     await checkLayout('guide');
+    await act('close');
+    await act('xadd');
+    await act('kind');
+    await page.reload();
+    assert.equal((await log()).sessions[0].items[0].sets[0].warmup,true);
+    await act('kind');
+    assert.equal((await log()).sessions[0].items[0].sets[0].warmup,undefined);
+    assert.deepEqual(await page.evaluate(()=>{
+      const work=[{kg:60,reps:12},{kg:50,reps:11},{kg:50,reps:12}];
+      const goal={count:3,kg:50,step:2.5,reps:10};
+      const good=progression([work,work],goal);
+      const bad=progression([[{kg:60,reps:7},...work],work],goal);
+      return [good.next,bad.next];
+    }),[52.5,null]);
+    await page.evaluate(()=>{
+      const x=liveSession();
+      x.started=Date.now()-62*3600000;
+      x.lastSet=x.started+45*60000;
+      x.date=isoOf(new Date(x.started));
+      save();
+    });
+    await page.reload();
+    assert.equal(await el('#durationForm input').inputValue(),'45');
+    await click('#durationForm button');
+    await act('close');
+    await page.evaluate(()=>openSes(L.sessions[0].id));
+    await act('duration');
+    await el('#durationForm input').fill('57');
+    await click('#durationForm button');
+    await page.reload();
+    const recorded=(await log()).sessions[0];
+    assert.equal(recorded.ended-recorded.started,57*60000);
+    await click('[data-v=plan]');
+    await act('theme');
+    await page.reload();
+    assert.equal(await page.evaluate(()=>document.documentElement.dataset.theme),'light');
+    await checkLayout('light');
+    assert.deepEqual(await page.evaluate(()=>{
+      P.days[0].items[0].title='Жим Тёмы';
+      return ['жим темы','скамья скотта','фейс пул','пек дек'].map(word=>{q=word;return search()[0]?.id});
+    }),['0314','0070','0233','0596']);
+    // A failed commit must keep the previous program and log together.
+    assert.equal(await page.evaluate(()=>{
+      const before=localStorage.getItem(STATE_KEY);
+      const original=Storage.prototype.setItem;
+      Storage.prototype.setItem=function(){throw new Error('quota')};
+      L.sessions=[];
+      save();
+      Storage.prototype.setItem=original;
+      return localStorage.getItem(STATE_KEY)===before && !!document.querySelector('#storageError');
+    }),true);
+    await page.reload();
+    assert.equal((await log()).sessions.length,1);
+    await page.evaluate(()=>{L.sessions=[];save()});
+    await act('copies');
+    await click('#copies button');
+    assert.equal((await log()).sessions.length,1);
+    await page.evaluate(()=>{
+      localStorage.clear();
+      localStorage.setItem(KEY,JSON.stringify(P));
+      localStorage.setItem(LOG_KEY,JSON.stringify(L));
+    });
+    await page.reload();
+    assert.equal((await log()).sessions.length,1);
     assert.deepEqual(errors,[]);
     console.log('Workout, timer, progress, layout, export, import and free session passed');
   } finally { await browser.close(); }

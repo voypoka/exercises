@@ -21,6 +21,8 @@ public final class MainActivity extends Activity {
     private static final String GIF_ROOT = "https://raw.githubusercontent.com/hasaneyldrm/exercises-dataset/main/videos/";
     private static final int EXPORT = 10, IMPORT = 11;
     private WebView web;
+    private android.widget.FrameLayout frame;
+    private Boolean darkTheme;
     private ValueCallback<Uri[]> chooser;
     private String pendingExport;
     private static final int POST = 12;
@@ -29,10 +31,10 @@ public final class MainActivity extends Activity {
         super.onCreate(state);
         RestAlarm.createChannel(this);
         web = new WebView(this);
-        android.widget.FrameLayout frame = new android.widget.FrameLayout(this);
+        frame = new android.widget.FrameLayout(this);
         frame.addView(web);
-        frame.setBackgroundColor(Color.rgb(246,244,239));
-        web.setBackgroundColor(Color.rgb(246,244,239));
+        frame.setBackgroundColor(Color.rgb(14,19,22));
+        web.setBackgroundColor(Color.rgb(14,19,22));
         if (android.os.Build.VERSION.SDK_INT >= 35) {
             frame.setOnApplyWindowInsetsListener((v, insets) -> {
                 android.graphics.Insets edges = insets.getInsets(WindowInsets.Type.systemBars()
@@ -40,11 +42,12 @@ public final class MainActivity extends Activity {
                 v.setPadding(edges.left, edges.top, edges.right, edges.bottom);
                 return WindowInsets.CONSUMED;
             });
-            getWindow().getDecorView().setSystemUiVisibility(View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR);
+
         }
         setContentView(frame);
         WebSettings settings = web.getSettings();
         settings.setJavaScriptEnabled(true);
+        settings.setMediaPlaybackRequiresUserGesture(false);
         settings.setDomStorageEnabled(true);
         settings.setAllowFileAccess(false);
         settings.setAllowContentAccess(false);
@@ -60,7 +63,10 @@ public final class MainActivity extends Activity {
                     String type = null;
                     if (path.equals("index.html")) type = "text/html";
                     else if (path.equals("workout.css")) type = "text/css";
-                    else if (path.equals("workout.js") || path.equals("data/body.js")
+                    else if (path.equals("icon.png")) type = "image/png";
+                    else if (path.matches("media/[0-9]{4}\\.mp4")) type = "video/mp4";
+                    else if (path.matches("media/[0-9]{4}\\.jpg")) type = "image/jpeg";
+                    else if (path.equals("guides.js") || path.equals("storage.js") || path.equals("workout.js") || path.equals("data/body.js")
                             || path.equals("data/exercises.js")) type = "application/javascript";
                     else if (path.matches("fonts/[A-Za-z0-9-]+\\.ttf")) type = "font/ttf";
                     if (type != null) {
@@ -165,6 +171,19 @@ public final class MainActivity extends Activity {
     }
 
     public final class AppBridge {
+        @JavascriptInterface public void theme(boolean dark) {
+            runOnUiThread(() -> {
+                if (darkTheme != null && darkTheme == dark) return;
+                darkTheme = dark;
+                int color = dark ? Color.rgb(14,19,22) : Color.rgb(241,245,244);
+                frame.setBackgroundColor(color);
+                web.setBackgroundColor(color);
+                getWindow().setStatusBarColor(color);
+                getWindow().setNavigationBarColor(color);
+                getWindow().getDecorView().setSystemUiVisibility(dark ? 0 :
+                    View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR | View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR);
+            });
+        }
         @JavascriptInterface public String restStatus() {
             return RestAlarm.status(MainActivity.this);
         }
@@ -207,7 +226,10 @@ public final class MainActivity extends Activity {
                         if (out == null) throw new IOException();
                         out.write(json.getBytes(StandardCharsets.UTF_8));
                     }
-                    runOnUiThread(() -> message("Файл сохранён"));
+                    runOnUiThread(() -> {
+                        message("Файл сохранён");
+                        if (!isDestroyed()) web.evaluateJavascript("markExport()", null);
+                    });
                 } catch (IOException | RuntimeException e) {
                     runOnUiThread(() -> message("Не удалось сохранить файл"));
                 }
